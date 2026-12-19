@@ -59,8 +59,16 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          KEYSTORE_B64=$(printf '%s' "$KEYSTORE_B64" | sed 's/^.*://' | tr -d ' \r\n\t"')
+          KEYSTORE_PASSWORD=$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d ' \r\n\t"')
           if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > release.jks
+            if ! printf '%s' "$KEYSTORE_B64" | base64 -d > release.jks 2>/dev/null; then
+              echo "::error::KEYSTORE_B64 n'est pas un bloc valide (${#KEYSTORE_B64} caractères reçus, 3448 attendus). Recopiez le long bloc en entier."; exit 1
+            fi
+            if ! keytool -list -keystore release.jks -storepass "$KEYSTORE_PASSWORD" >/dev/null 2>&1; then
+              echo "::error::KEYSTORE_PASSWORD ne correspond pas à la clé (${#KEYSTORE_PASSWORD} caractères reçus, 24 attendus) ou KEYSTORE_B64 est incomplet (${#KEYSTORE_B64} caractères reçus, 3448 attendus)."; exit 1
+            fi
+            echo "Clé définitive utilisée."
           else
             echo "::warning::Pas de clé KEYSTORE_B64 : clé temporaire (les mises à jour demanderont de réinstaller)."
             KEYSTORE_PASSWORD=revival123
