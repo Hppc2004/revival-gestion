@@ -3,8 +3,8 @@
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 (async () => {
-  const src = process.argv[2] || path.join(__dirname, '../assets/logo-provisoire.svg');
-  const bg = process.argv[3] || '#6b0f2a';
+  const src = process.argv[2] || path.join(__dirname, '../assets/logo-rs.png');
+  const bg = process.argv[3] || '#ffffff';
   const ext = path.extname(src).slice(1).toLowerCase();
   const mime = ext === 'svg' ? 'image/svg+xml' : ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' : ext === 'webp' ? 'image/webp' : 'image/png';
   const data = 'data:' + mime + ';base64,' + fs.readFileSync(src).toString('base64');

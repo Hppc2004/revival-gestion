@@ -4,7 +4,7 @@
   "webDir": "www",
   "android": { "allowMixedContent": false },
   "plugins": {
-    "LocalNotifications": { "iconColor": "#6b0f2a" },
-    "SplashScreen": { "backgroundColor": "#6b0f2a" }
+    "LocalNotifications": { "iconColor": "#8a1c12" },
+    "SplashScreen": { "backgroundColor": "#8a1c12" }
   }
 }

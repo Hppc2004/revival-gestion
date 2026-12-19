@@ -1,6 +1,6 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#f7f4f2,#120a0d);--card:light-dark(#ffffff,#1e1216);--ink:light-dark(#22141a,#f3e9ec);--mute:light-dark(#6f5d64,#b6a2a9);
---line:light-dark(#e8dfe2,#33222a);--brand:#6b0f2a;--brand2:light-dark(#8e1838,#c23a60);--fire:#ff6a2b;--fireInk:light-dark(#b83f0a,#ff8a55);
+--line:light-dark(#e8dfe2,#33222a);--brand:#8a1c12;--brand2:light-dark(#b3261e,#e0573f);--fire:#ff6a2b;--fireInk:light-dark(#b83f0a,#ff8a55);
 --ok:light-dark(#1f7a4d,#5fd49a);--okbg:light-dark(#e3f4ea,#173326);--warnbg:light-dark(#fff0e6,#3a2015);--chip:light-dark(#f1e8eb,#2a1a20);--bad:light-dark(#c0233f,#ff6b81)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{scroll-padding-top:80px}
@@ -16,7 +16,7 @@ header.bar{background:var(--brand);color:#fff;padding:calc(12px + env(safe-area-
 header.bar .top{display:flex;align-items:center;gap:12px;max-width:960px;margin:0 auto}
 header.bar h1{font-size:20px;flex:1}
 header.bar small{display:block;font:500 13px Manrope,sans-serif;opacity:.8;margin-top:2px}
-.logo{width:40px;height:40px;flex:none;border-radius:10px;object-fit:contain;background:#fff1}
+.logo{width:42px;height:42px;flex:none;object-fit:contain}
 .iconbtn{background:rgba(255,255,255,.14);border:0;color:#fff;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none}
 .iconbtn svg{width:22px;height:22px}
 .hero{display:none}
@@ -137,7 +137,7 @@ label.f textarea{min-height:100px;resize:vertical}
 /* écran de connexion */
 .auth{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 18px;background:var(--brand);color:#fff}
 .auth .box{width:100%;max-width:400px}
-.auth .logo{width:84px;height:84px;border-radius:22px;margin:0 auto 14px;display:block;background:#fff1}
+.auth .logo{width:110px;height:110px;margin:0 auto 10px;display:block;object-fit:contain;filter:drop-shadow(0 6px 16px rgba(0,0,0,.3))}
 .auth h1{font-size:32px;text-align:center}
 .auth p.sub{text-align:center;opacity:.85;margin:6px 0 22px}
 .auth .panel{background:var(--bg);color:var(--ink);border-radius:20px;padding:20px}
