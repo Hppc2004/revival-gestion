@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Revival Gestion</title>
+<meta name="description" content="Gestion des membres, nouveaux venus, présences, cellules et programmes du ministère.">
+<meta name="theme-color" content="#6b0f2a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Revival">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== CONNEXION ===== -->
+<div class="auth" id="authScreen">
+  <div class="box">
+    <img class="logo" src="icons/logo.png" alt="">
+    <h1>Revival Gestion</h1>
+    <p class="sub" id="authEglise">Gestion des membres du ministère</p>
+    <div class="panel" id="pLogin" hidden>
+      <h2>Connexion de l'équipe</h2>
+      <form id="fLogin">
+        <label class="f">Numéro de téléphone (ou e-mail)<input id="lId" autocomplete="username" inputmode="tel" required></label>
+        <label class="f">Mot de passe<input id="lPwd" type="password" autocomplete="current-password" required></label>
+        <p class="err" id="lErr"></p>
+        <button class="btn block" id="lBtn">Se connecter</button>
+      </form>
+      <p class="note">Pas de compte ? Demandez à l'administrateur du ministère de vous en créer un.</p>
+    </div>
+    <div class="panel" id="pBoot" hidden>
+      <h2>Bienvenue ! Créez le compte administrateur</h2>
+      <p class="note" style="margin:-6px 0 14px">C'est la première ouverture : ce compte pourra ensuite créer les comptes de l'équipe.</p>
+      <form id="fBoot">
+        <label class="f">Votre nom<input id="bNom" required autocomplete="name"></label>
+        <label class="f">Votre téléphone<input id="bTel" type="tel" inputmode="tel" required autocomplete="tel"><span class="hint">Il servira d'identifiant de connexion.</span></label>
+        <label class="f">Mot de passe<input id="bPwd" type="password" minlength="6" required autocomplete="new-password"></label>
+        <p class="err" id="bErr"></p>
+        <button class="btn block" id="bBtn">Créer et commencer</button>
+      </form>
+    </div>
+    <div class="panel" id="pWait" hidden>
+      <h2>Compte en attente</h2>
+      <p>Votre compte doit être validé par un administrateur.</p>
+      <button class="btn alt" id="bLogout2">Se déconnecter</button>
+    </div>
+    <p class="note" id="authMsg" style="color:#fff;text-align:center">Chargement…</p>
+  </div>
+</div>
+
+<!-- ===== APPLICATION ===== -->
+<div id="appScreen" hidden>
+<header class="bar">
+  <div class="top">
+    <img class="logo" src="icons/logo.png" alt="">
+    <h1 id="hTitle">Revival Gestion<small id="hSub">Réveil spirituel</small></h1>
+    <button class="iconbtn" id="btnMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  </div>
+</header>
+<div class="hero"></div>
+
+<main>
+  <div class="banner" id="banner"></div>
+
+  <div class="view" id="v-accueil">
+    <div class="stats">
+      <div class="stat"><b id="sTotal">–</b><span>membres</span></div>
+      <div class="stat hot"><b id="sNew">–</b><span>nouveaux (30 j)</span></div>
+      <div class="stat"><b id="sBapt">–</b><span>baptisés</span></div>
+      <div class="stat hot"><b id="sRel">–</b><span>à relancer</span></div>
+    </div>
+    <div id="homeAlerts"></div>
+    <div id="nextProg"></div>
+    <div class="grid2">
+      <section class="card"><h2>Derniers arrivés</h2><div class="list" id="recent"></div></section>
+      <section class="card"><h2>Parcours d'intégration</h2><div class="bars funnel" id="funnel"></div></section>
+      <section class="card"><h2>Présence aux derniers cultes</h2><div class="bars" id="barsC"></div></section>
+      <section class="card"><h2>Par quartier</h2><div class="bars" id="barsQ"></div></section>
+    </div>
+  </div>
+
+  <div class="view" id="v-membres">
+    <div class="search">
+      <input id="q" type="search" placeholder="Rechercher nom, numéro, quartier…" aria-label="Rechercher">
+      <select id="fQuartier" aria-label="Quartier"></select>
+      <select id="fCellule" aria-label="Cellule"></select>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="sectionhead"><p class="note" id="count" style="margin:0"></p><button class="btn sm alt" id="btnCopyFiltered">Copier ces numéros</button></div>
+    <div class="list" id="members"></div>
+  </div>
+
+  <div class="view" id="v-culte">
+    <div class="sectionhead"><h2>Présences au culte</h2></div>
+    <div class="search">
+      <input type="date" id="cDate" aria-label="Date du culte">
+      <input id="cLib" placeholder="Culte du dimanche" aria-label="Nom du culte">
+    </div>
+    <div class="sticky">
+      <div class="search" style="margin-bottom:6px"><input id="cq" type="search" placeholder="Chercher une personne…" aria-label="Chercher"></div>
+      <div class="sectionhead" style="margin:0"><b id="cCount">0 présent</b><button class="btn sm fire" id="cNew">+ Nouveau venu</button></div>
+    </div>
+    <div class="list" id="cList"></div>
+  </div>
+
+  <div class="view" id="v-programmes">
+    <div class="sectionhead"><h2>Programmes &amp; diffusions</h2><button class="btn sm fire" id="btnNewProg">+ Programme</button></div>
+    <div id="progs"></div>
+  </div>
+
+  <div class="view" id="v-suivi">
+    <div class="sectionhead"><h2>À relancer</h2></div>
+    <div class="chips" id="sChips"></div>
+    <p class="note" id="relInfo" style="margin:0 0 10px"></p>
+    <div class="list" id="relance"></div>
+  </div>
+
+  <div class="view" id="v-cellules">
+    <div class="sectionhead"><h2>Cellules de maison</h2><button class="btn sm fire" id="btnNewCell">+ Cellule</button></div>
+    <div class="list" id="cells"></div>
+    <section class="card" style="margin-top:14px"><h2>Sans cellule, par quartier</h2><div class="bars" id="noCell"></div></section>
+  </div>
+
+  <div class="view" id="v-equipe">
+    <div class="sectionhead"><h2>Équipe</h2><button class="btn sm fire" id="btnNewUser" hidden>+ Compte</button></div>
+    <div class="list" id="team"></div>
+  </div>
+
+  <div class="view" id="v-formulaire">
+    <div class="sectionhead"><h2>Formulaire d'accueil</h2></div>
+    <section class="card">
+      <p style="margin-top:0">Affichez ce QR code à l'entrée ou projetez-le : le nouveau venu le scanne avec son téléphone et remplit sa fiche lui-même. Elle arrive directement dans l'annuaire avec le statut « Nouveau venu ».</p>
+      <div class="qr" id="qrBox"></div>
+      <p class="code" id="qrLink"></p>
+      <div class="row-btns"><button class="btn sm" id="qrCopy">Copier le lien</button><button class="btn sm alt" id="qrPrint">Imprimer</button><button class="btn sm danger" id="qrReset" hidden>Changer la clé</button></div>
+      <p class="note">« Changer la clé » rend l'ancien QR code inutilisable (à faire si le lien circule trop).</p>
+    </section>
+  </div>
+</main>
+
+<button class="fab" id="fab" aria-label="Ajouter une personne"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+
+<nav class="tabs">
+  <a href="#accueil" data-v="accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</a>
+  <a href="#membres" data-v="membres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-6"/></svg>Membres</a>
+  <a href="#culte" data-v="culte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Culte</a>
+  <a href="#programmes" data-v="programmes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Programmes</a>
+  <a href="#suivi" data-v="suivi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Suivi<em class="dot" id="dotSuivi" hidden></em></a>
+</nav>
+</div>
+
+<!-- ===== FEUILLES ===== -->
+<div class="sheet-bg" id="shMenu"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="menuT">
+  <h2><span id="menuT">Menu</span><button class="close" data-close aria-label="Fermer">×</button></h2>
+  <p class="note" id="menuUser" style="margin:-8px 0 12px"></p>
+  <div class="menu">
+    <a href="#cellules" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><circle cx="12" cy="14" r="2"/></svg>Cellules de maison</a>
+    <a href="#equipe" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Équipe et comptes</a>
+    <a href="#formulaire" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v7h-3"/></svg>Formulaire d'accueil (QR code)</a>
+    <button id="mSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Paramètres</button>
+    <button id="mExport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Exporter l'annuaire (Excel)</button>
+    <label class="btn alt" for="fImport" style="justify-content:flex-start;min-height:52px;border:1px solid var(--line);background:var(--card)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:22px;color:var(--brand2)"><path d="M12 21V9M7 14l5-5 5 5M4 3h16"/></svg>Importer une liste (CSV)</label>
+    <input type="file" id="fImport" accept=".csv,text/csv" hidden>
+    <button id="mInstall" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>Installer l'application sur ce téléphone</button>
+    <button id="mPwd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Changer mon mot de passe</button>
+    <button id="mLogout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Se déconnecter</button>
+  </div>
+  <p class="note" id="iosHint" hidden>Sur iPhone : touchez le bouton Partager de Safari, puis « Sur l'écran d'accueil ».</p>
+</div></div>
+
+<div class="sheet-bg" id="shMember"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <h2><span id="mTitle">Nouvelle personne</span><button class="close" data-close aria-label="Fermer">×</button></h2>
+  <form id="fMember">
+    <label class="f">Nom et prénoms<input id="mNom" required autocomplete="off"></label>
+    <div class="two">
+      <label class="f">Téléphone<input id="mTel" type="tel" required inputmode="tel" autocomplete="off"></label>
+      <label class="f">Quartier<input id="mQuartier" list="dlQuartiers" autocomplete="off"></label>
+    </div>
+    <datalist id="dlQuartiers"></datalist>
+    <div class="f">Baptisé(e) ?
+      <div class="seg">
+        <label><input type="radio" name="mBapt" id="mBaptOui" value="oui"><span>Oui</span></label>
+        <label><input type="radio" name="mBapt" id="mBaptNon" value="non" checked><span>Non</span></label>
+      </div>
+    </div>
+    <div class="two">
+      <label class="f">Sexe<select id="mSexe"><option value="">—</option><option value="F">Femme</option><option value="H">Homme</option></select></label>
+      <label class="f">1ʳᵉ visite<input id="mVisite" type="date"></label>
+    </div>
+    <div class="two">
+      <label class="f">Statut<select id="mStatut"><option value="nouveau">Nouveau venu</option><option value="suivi">En suivi</option><option value="integre">Intégré</option><option value="inactif">Inactif</option></select></label>
+      <label class="f">Date de naissance<input id="mNaiss" type="date"></label>
+    </div>
+    <div class="two">
+      <label class="f">Parrain / marraine<select id="mParrain"></select></label>
+      <label class="f">Cellule<select id="mCellule"></select></label>
+    </div>
+    <label class="f">Invité par<input id="mInvite" autocomplete="off"></label>
+    <label class="f">Besoins de prière / notes<textarea id="mNotes"></textarea></label>
+    <div class="row-btns"><button class="btn" type="submit" id="mSave">Enregistrer</button><button class="btn alt" type="button" data-close>Annuler</button></div>
+  </form>
+</div></div>
+
+<div class="sheet-bg" id="shDetail"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dNom">
+  <h2><span id="dNom"></span><button class="close" data-close aria-label="Fermer">×</button></h2>
+  <div id="dTags" style="margin-top:-8px"></div>
+  <div class="row-btns" style="margin-top:12px" id="dActs"></div>
+  <dl class="dl" id="dInfo"></dl>
+  <div class="two">
+    <label class="f">Parrain / marraine<select id="dParrain"></select></label>
+    <label class="f">Cellule<select id="dCellule"></select></label>
+  </div>
+  <h3 style="font-size:16px;margin:8px 0 2px">Parcours d'intégration</h3>
+  <div class="steps" id="dSteps"></div>
+  <h3 style="font-size:16px;margin:16px 0 6px">Historique des contacts</h3>
+  <ul class="hist" id="dHist"></ul>
+  <div class="row-btns" style="margin-top:16px">
+    <button class="btn alt sm" id="dEdit">Modifier la fiche</button>
+    <button class="btn danger sm" id="dDel">Supprimer</button>
+  </div>
+  <p class="note" id="dBy"></p>
+</div></div>
+
+<div class="sheet-bg" id="shContact"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cTitle">
+  <h2><span id="cTitle">Noter un contact</span><button class="close" data-close aria-label="Fermer">×</button></h2>
+  <form id="fContact">
+    <label class="f">Type<select id="cType"><option value="appel">Appel</option><option value="whatsapp">WhatsApp</option><option value="sms">SMS</option><option value="visite">Visite à domicile</option><option value="anniversaire">Vœux d'anniversaire</option></select></label>
+    <label class="f">Ce qui s'est dit<textarea id="cNote" placeholder="Comment va la personne, sujets de prière, prochaine étape…"></textarea></label>
+    <label class="f">Changer le statut<select id="cStatut"><option value="">Ne pas changer</option><option value="nouveau">Nouveau venu</option><option value="suivi">En suivi</option><option value="integre">Intégré</option><option value="inactif">Inactif</option></select></label>
+    <div class="row-btns"><button class="btn" type="submit">Enregistrer le contact</button><button class="btn alt" type="button" data-close>Plus tard</button></div>
+  </form>
+</div></div>
+
+<div class="sheet-bg" id="shProg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <h2><span id="pTitle">Nouveau programme</span><button class="close" data-close aria-label="Fermer">×</button></h2>
+  <form id="fProg">
+    <label class="f">Titre<input id="pNom" required placeholder="Ex. Nuit de prière" autocomplete="off"></label>
+    <div class="two">
+      <label class="f">Date<input id="pDate" type="date" required></label>
+      <label class="f">Heure<input id="pHeure" type="time"></label>
+    </div>
+    <label class="f">Lieu<input id="pLieu" autocomplete="off"></label>
+    <label class="f">Destinataires<select id="pCible"></select></label>
+    <label class="f">Message<textarea id="pMsg"></textarea><span class="hint">Remplacés automatiquement : {prenom} {nom} {titre} {date} {heure} {lieu}</span></label>
+    <div class="row-btns"><button class="btn" type="submit">Enregistrer</button><button class="btn alt" type="button" data-close>Annuler</button><button class="btn danger sm" type="button" id="pDel" hidden>Supprimer</button></div>
+  </form>
+</div></div>
+
+<div class="sheet-bg" id="shDiff"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="xTitle">
+  <h2><span id="xTitle"></span><button class="close" data-close aria-label="Fermer">×</button></h2>
+  <p class="note" id="xMeta" style="margin-top:-8px"></p>
+  <div class="meter"><i id="xMeter" style="width:0"></i></div>
+  <p class="note" id="xCount"></p>
+  <div class="row-btns" style="margin:10px 0 14px">
+    <button class="btn sm wa" id="xNext">Envoyer au suivant</button>
+    <button class="btn sm alt" id="xCopyMsg">Copier le message</button>
+    <button class="btn sm alt" id="xCopyNums">Copier les numéros</button>
+    <button class="btn sm alt" id="xEdit">Modifier</button>
+  </div>
+  <div class="list" id="xList"></div>
+</div></div>
+
+<div class="sheet-bg" id="shCell"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="clTitle">
+  <h2><span id="clTitle">Nouvelle cellule</span><button class="close" data-close aria-label="Fermer">×</button></h2>
+  <form id="fCell">
+    <label class="f">Nom de la cellule<input id="clNom" required autocomplete="off" placeholder="Ex. Cellule Béthel"></label>
+    <div class="two">
+      <label class="f">Quartier<input id="clQuartier" list="dlQuartiers" autocomplete="off"></label>
+      <label class="f">Responsable<select id="clResp"></select></label>
+    </div>
+    <div class="two">
+      <label class="f">Jour et heure<input id="clJour" placeholder="Mercredi 18h" autocomplete="off"></label>
+      <label class="f">Lieu<input id="clLieu" autocomplete="off"></label>
+    </div>
+    <div class="row-btns"><button class="btn" type="submit">Enregistrer</button><button class="btn alt" type="button" data-close>Annuler</button><button class="btn danger sm" type="button" id="clDel" hidden>Supprimer</button></div>
+  </form>
+</div></div>
+
+<div class="sheet-bg" id="shCellView"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cvTitle">
+  <h2><span id="cvTitle"></span><button class="close" data-close aria-label="Fermer">×</button></h2>
+  <p class="note" id="cvMeta" style="margin-top:-8px"></p>
+  <div class="row-btns" style="margin:12px 0"><button class="btn sm alt" id="cvCopy">Copier les numéros</button><button class="btn sm alt" id="cvEdit">Modifier</button></div>
+  <div class="list" id="cvList"></div>
+  <h3 style="font-size:16px;margin:16px 0 8px" id="cvSugT">À proposer (même quartier, sans cellule)</h3>
+  <div class="list" id="cvSug"></div>
+</div></div>
+
+<div class="sheet-bg" id="shUser"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="uTitle">
+  <h2><span id="uTitle">Nouveau compte d'équipe</span><button class="close" data-close aria-label="Fermer">×</button></h2>
+  <form id="fUser">
+    <label class="f">Nom<input id="uNom" required autocomplete="off"></label>
+    <label class="f">Téléphone (identifiant de connexion)<input id="uTel" type="tel" inputmode="tel" required autocomplete="off"></label>
+    <label class="f">Mot de passe provisoire<input id="uPwd" required minlength="6" autocomplete="off"><span class="hint">Communiquez-le à la personne ; elle pourra le changer dans le menu.</span></label>
+    <label class="f">Rôle<select id="uRole"><option value="membre">Membre de l'équipe</option><option value="admin">Administrateur</option></select></label>
+    <p class="err" id="uErr"></p>
+    <div class="row-btns"><button class="btn" type="submit" id="uBtn">Créer le compte</button><button class="btn alt" type="button" data-close>Annuler</button></div>
+  </form>
+</div></div>
+
+<div class="sheet-bg" id="shUserManage"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="umName">
+  <h2><span id="umName"></span><button class="close" data-close aria-label="Fermer">×</button></h2>
+  <p class="note" id="umInfo" style="margin:-8px 0 14px"></p>
+  <div class="menu"><button id="umRole"></button><button id="umPwd">Donner un nouveau mot de passe</button><button id="umDel" style="color:var(--bad)">Supprimer le compte</button></div>
+</div></div>
+
+<div class="sheet-bg" id="shSet"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+  <h2><span id="sTitle">Paramètres</span><button class="close" data-close aria-label="Fermer">×</button></h2>
+  <form id="fSet">
+    <label class="f">Nom du ministère<input id="sEglise" autocomplete="off"></label>
+    <div class="two">
+      <label class="f">Indicatif pays<input id="sIndic" inputmode="numeric" placeholder="225"></label>
+      <label class="f">Relancer après (jours)<input id="sJours" type="number" min="1" max="90"></label>
+    </div>
+    <label class="f">Alerte après combien d'absences de suite<input id="sAbs" type="number" min="2" max="10"></label>
+    <label class="f">Message de salutation (suivi)<textarea id="sSalut"></textarea></label>
+    <label class="f">Message d'anniversaire<textarea id="sAnniv"></textarea><span class="hint">{prenom} est remplacé par le prénom.</span></label>
+    <label class="f" style="display:flex;align-items:center;gap:10px;font-weight:600"><input type="checkbox" id="sNotif" style="width:24px;height:24px;margin:0"> Rappel quotidien sur ce téléphone à 8 h (app Android)</label>
+    <p class="note" id="sAdminOnly" hidden>Seul un administrateur peut modifier les paramètres partagés.</p>
+    <button class="btn" type="submit">Enregistrer</button>
+  </form>
+</div></div>
+
+<div class="sheet-bg" id="shPwd"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pwTitle">
+  <h2><span id="pwTitle">Changer le mot de passe</span><button class="close" data-close aria-label="Fermer">×</button></h2>
+  <form id="fPwd">
+    <label class="f">Nouveau mot de passe<input id="pwNew" type="password" minlength="6" required autocomplete="new-password"></label>
+    <p class="err" id="pwErr"></p>
+    <button class="btn" type="submit">Enregistrer</button>
+  </form>
+</div></div>
+
+<div class="sheet-bg" id="shConfirm"><div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="kText">
+  <h2><span id="kText"></span></h2>
+  <div class="row-btns"><button class="btn fire" id="kYes">Oui, confirmer</button><button class="btn alt" data-close>Annuler</button></div>
+</div></div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="vendor/supabase.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

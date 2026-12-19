@@ -1,0 +1,10 @@
+{
+  "appId": "org.revival.gestion",
+  "appName": "Revival Gestion",
+  "webDir": "www",
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "LocalNotifications": { "iconColor": "#6b0f2a" },
+    "SplashScreen": { "backgroundColor": "#6b0f2a" }
+  }
+}

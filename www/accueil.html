@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bienvenue — Fiche d'accueil</title>
+<meta name="theme-color" content="#6b0f2a">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>.auth{align-items:start}.auth .box{max-width:480px;padding-top:4vh}.auth h1{font-size:28px}.done{text-align:center}.done b{font:700 54px Sora,sans-serif;display:block;color:var(--ok)}</style>
+</head>
+<body>
+<div class="auth">
+  <div class="box">
+    <img class="logo" src="icons/logo.png" alt="">
+    <h1>Bienvenue parmi nous !</h1>
+    <p class="sub" id="eglise">Nous sommes heureux de vous accueillir.</p>
+    <div class="panel" id="formPanel">
+      <h2>Votre fiche de nouveau venu</h2>
+      <form id="f">
+        <label class="f">Nom et prénoms<input id="nom" required autocomplete="name"></label>
+        <label class="f">Téléphone (WhatsApp de préférence)<input id="tel" type="tel" inputmode="tel" required autocomplete="tel"></label>
+        <label class="f">Quartier où vous habitez<input id="quartier" autocomplete="off"></label>
+        <div class="f">Êtes-vous baptisé(e) ?
+          <div class="seg"><label><input type="radio" name="b" id="bOui"><span>Oui</span></label><label><input type="radio" name="b" id="bNon" checked><span>Non</span></label></div>
+        </div>
+        <div class="two">
+          <label class="f">Sexe<select id="sexe"><option value="">—</option><option value="F">Femme</option><option value="H">Homme</option></select></label>
+          <label class="f">Date de naissance<input id="naiss" type="date"></label>
+        </div>
+        <label class="f">Qui vous a invité(e) ?<input id="invite" autocomplete="off"></label>
+        <label class="f">Un sujet de prière ? (facultatif)<textarea id="notes"></textarea></label>
+        <p class="err" id="err"></p>
+        <button class="btn block fire" id="btn">Envoyer ma fiche</button>
+        <p class="note">Vos informations restent dans l'église et servent uniquement à prendre de vos nouvelles.</p>
+      </form>
+    </div>
+    <div class="panel done" id="donePanel" hidden>
+      <b>✓</b>
+      <h2 id="doneT">Merci, votre fiche est enregistrée !</h2>
+      <p>Un membre de l'équipe d'accueil vous contactera très bientôt. Que Dieu vous bénisse !</p>
+    </div>
+  </div>
+</div>
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const sb = window.supabase.createClient(REVIVAL_CONFIG.url, REVIVAL_CONFIG.key, { auth: { persistSession: false } });
+  const cle = location.hash.slice(1);
+  sb.rpc('nom_eglise').then(({ data }) => { if (data) $('eglise').textContent = data + ' — nous sommes heureux de vous accueillir.'; });
+  if (!cle) { $('err').textContent = 'Lien incomplet : scannez à nouveau le QR code affiché à l\'église.'; }
+  $('f').addEventListener('submit', async e => {
+    e.preventDefault(); $('err').textContent = ''; $('btn').disabled = true;
+    const { data, error } = await sb.rpc('inscription_publique', {
+      p_cle: cle, p_nom: $('nom').value, p_tel: $('tel').value, p_quartier: $('quartier').value, p_baptise: $('bOui').checked,
+      p_sexe: $('sexe').value, p_naissance: $('naiss').value || null, p_invite_par: $('invite').value, p_notes: $('notes').value
+    });
+    $('btn').disabled = false;
+    if (error) { $('err').textContent = 'Envoi impossible. Vérifiez votre connexion internet et réessayez.'; return; }
+    if (data === 'cle_invalide') { $('err').textContent = 'Ce QR code n\'est plus valable. Demandez le nouveau à l\'équipe d\'accueil.'; return; }
+    if (data === 'invalide') { $('err').textContent = 'Indiquez votre nom et un numéro de téléphone valide.'; return; }
+    if (data === 'deja') $('doneT').textContent = 'Heureux de vous revoir ! Nous vous connaissons déjà.';
+    $('formPanel').hidden = true; $('donePanel').hidden = false; window.scrollTo(0, 0);
+  });
+}
+</script>
+</body>
+</html>
