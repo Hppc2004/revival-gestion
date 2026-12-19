@@ -55,7 +55,7 @@ jobs:
         run: ./gradlew assembleRelease --no-daemon
       - name: Signature
         env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || secrets.KEYSTORE_B64 }}
         run: |
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
           export KEYSTORE_PASSWORD=$(printf '%s' "$KEYSTORE_PASSWORD" | sed 's/^.*://' | tr -d ' \r\n\t"')
