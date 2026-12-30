@@ -39,8 +39,8 @@ const ICON = {
 
 /* ---------- état ---------- */
 const S = {
-  session: null, me: null, settings: { eglise: 'Réveil spirituel', indic: '225', jours: 7, seuil_absences: 3, salut: '', anniv: '', cle_formulaire: '' },
-  membres: [], profiles: [], cellules: [], programmes: [], envois: [], cultes: [], presences: [],
+  session: null, me: null, settings: { eglise: 'Réveil spirituel', indic: '225', jours: 7, seuil_absences: 3, salut: '', anniv: '', msg_evang: '', cle_formulaire: '' },
+  membres: [], evangelisation: [], eFilter: 'tous', curEv: null, editingEv: null, progImg: null, profiles: [], cellules: [], programmes: [], envois: [], cultes: [], presences: [],
   loaded: false, filter: 'tous', sFilter: 'tous', curMember: null, curProg: null, curCell: null,
   editingId: null, editingProg: null, editingCell: null, confirmFn: null, cultDate: today(), afterContact: null,
 };
@@ -109,12 +109,12 @@ function birthdays(days) {
 }
 
 /* ---------- navigation ---------- */
-const VIEWS = ['accueil', 'membres', 'culte', 'programmes', 'suivi', 'cellules', 'equipe', 'formulaire'];
+const VIEWS = ['accueil', 'membres', 'culte', 'evangelisation', 'programmes', 'suivi', 'cellules', 'equipe', 'formulaire'];
 function route() {
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'accueil';
   VIEWS.forEach(x => $('v-' + x).classList.toggle('on', x === v));
   document.querySelectorAll('nav.tabs a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
-  $('fab').hidden = !['accueil', 'membres', 'suivi'].includes(v);
+  $('fab').hidden = !['accueil', 'membres', 'suivi', 'evangelisation'].includes(v);
   if (v === 'formulaire') renderForm();
   window.scrollTo(0, 0);
 }
@@ -169,10 +169,12 @@ function renderHome() {
   if (abs.length) html += `<section class="card alert"><h2>Absents ${esc(S.settings.seuil_absences)} cultes de suite <span class="n">${abs.length}</span></h2><div class="list">${abs.slice(0, 6).map(m => personRow(m, { msg: `Bonjour ${prenom(m.nom)}, vous nous avez manqué ces derniers dimanches ! Nous espérons que tout va bien pour vous. Nous prions pour vous. Que Dieu vous garde.` })).join('')}</div></section>`;
   const bd = birthdays(7);
   if (bd.length) html += `<section class="card"><h2>Anniversaires de la semaine <span class="n">${bd.length}</span></h2><div class="list">${bd.map(({ m, diff, age }) => personRow(m, { kind: 'anniversaire', msg: fill(S.settings.anniv, m), sub: (diff === 0 ? "<b style='color:var(--fireInk)'>Aujourd'hui</b>" : diff === 1 ? 'Demain' : 'Dans ' + diff + ' jours') + ' · ' + age + ' ans', tags: '' })).join('')}</div></section>`;
+  const mois = today().slice(0, 7), evm = S.evangelisation.filter(x => String(x.date_contact).startsWith(mois));
+  if (S.evangelisation.length) html += `<section class="card"><h2>Évangélisation ce mois <span class="n">${evm.length}</span></h2><p class="note" style="margin:0 0 10px">${evm.length} personne${evm.length > 1 ? 's' : ''} rencontrée${evm.length > 1 ? 's' : ''} · ${evm.filter(x => x.converti).length} conversion${evm.filter(x => x.converti).length > 1 ? 's' : ''} · ${S.evangelisation.filter(x => x.statut === 'a_suivre').length} à suivre au total</p><a class="btn sm alt" href="#evangelisation">Ouvrir l'évangélisation</a></section>`;
   $('homeAlerts').innerHTML = html;
 
   const up = S.programmes.filter(p => p.date >= today()).sort((a, b) => (a.date + (a.heure || '')).localeCompare(b.date + (b.heure || '')))[0];
-  $('nextProg').innerHTML = up ? `<section class="card next"><div class="meta">Prochain programme · ${esc(fmtLong(up.date))}${up.heure ? ' à ' + esc(String(up.heure).slice(0, 5).replace(':', 'h')) : ''}</div><h3>${esc(up.titre)}</h3><div class="meta">${esc(up.lieu || '')}</div><div class="row-btns" style="margin-top:12px"><button class="btn fire sm" data-diff="${esc(up.id)}">Lancer la diffusion · ${sentCount(up)}/${targets(up).length}</button></div></section>`
+  $('nextProg').innerHTML = up ? `<section class="card next">${up.image_url ? `<img class="affiche" src="${esc(up.image_url)}" alt="Affiche" loading="lazy">` : ''}<div class="meta">Prochain programme · ${esc(fmtLong(up.date))}${up.heure ? ' à ' + esc(String(up.heure).slice(0, 5).replace(':', 'h')) : ''}</div><h3>${esc(up.titre)}</h3><div class="meta">${esc(up.lieu || '')}</div><div class="row-btns" style="margin-top:12px"><button class="btn fire sm" data-diff="${esc(up.id)}">Lancer la diffusion · ${sentCount(up)}/${targets(up).length}</button></div></section>`
     : `<section class="card"><h2>Aucun programme à venir</h2><p class="note" style="margin-bottom:10px">Créez un programme pour prévenir tous les membres par WhatsApp.</p><a class="btn sm" href="#programmes">Créer un programme</a></section>`;
 
   const rec = [...ms].sort((a, b) => String(b.cree_le).localeCompare(String(a.cree_le))).slice(0, 5);
@@ -208,7 +210,7 @@ function renderSelects() {
   const team = S.profiles.filter(p => p.approuve).sort(byName);
   const pOpts = '<option value="">— Aucun —</option>' + team.map(p => `<option value="${esc(p.id)}">${esc(p.nom || 'Sans nom')}</option>`).join('');
   const cOpts = '<option value="">— Aucune —</option>' + cells.map(c => `<option value="${esc(c.id)}">${esc(c.nom)}${c.quartier ? ' (' + esc(c.quartier) + ')' : ''}</option>`).join('');
-  for (const id of ['mParrain', 'dParrain', 'clResp']) { const el = $(id), v = el.value; el.innerHTML = pOpts; el.value = v; }
+  for (const id of ['mParrain', 'dParrain', 'clResp', 'evPar']) { const el = $(id), v = el.value; el.innerHTML = pOpts; el.value = v; }
   for (const id of ['mCellule', 'dCellule']) { const el = $(id), v = el.value; el.innerHTML = cOpts; el.value = v; }
   $('pCible').innerHTML = [['tous', 'Tous les membres actifs'], ['nouveau', 'Nouveaux venus'], ['suivi', 'En suivi'], ['integre', 'Intégrés'], ['nonbapt', 'Non baptisés'], ['bapt', 'Baptisés']]
     .map(([k, l]) => `<option value="${k}">${l}</option>`).join('') + cells.map(c => `<option value="cell:${esc(c.id)}">Cellule ${esc(c.nom)}</option>`).join('');
@@ -242,7 +244,7 @@ function renderProgs() {
   const up = S.programmes.filter(p => p.date >= t).sort((a, b) => a.date.localeCompare(b.date));
   const past = S.programmes.filter(p => p.date < t).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 15);
   const card = p => { const n = targets(p).length, s = sentCount(p);
-    return `<button class="prog" data-diff="${esc(p.id)}"><div class="d">${esc(fmtLong(p.date))}${p.heure ? ' · ' + esc(String(p.heure).slice(0, 5).replace(':', 'h')) : ''}</div><h3>${esc(p.titre)}</h3><span class="note">${esc(p.lieu || '')} · ${s}/${n} prévenus</span><div class="meter"><i style="width:${n ? s / n * 100 : 0}%"></i></div></button>`; };
+    return `<button class="prog" data-diff="${esc(p.id)}"><div class="d">${esc(fmtLong(p.date))}${p.heure ? ' · ' + esc(String(p.heure).slice(0, 5).replace(':', 'h')) : ''}</div><h3>${esc(p.titre)}</h3>${p.image_url ? `<img class="affiche" src="${esc(p.image_url)}" alt="Affiche" loading="lazy">` : ''}<span class="note">${esc(p.lieu || '')} · ${s}/${n} prévenus</span><div class="meter"><i style="width:${n ? s / n * 100 : 0}%"></i></div></button>`; };
   $('progs').innerHTML = (up.length ? up.map(card).join('') : `<p class="empty">${S.loaded ? 'Aucun programme à venir.' : 'Chargement…'}</p>`) +
     (past.length ? '<h3 style="font-size:16px;margin:18px 0 8px;color:var(--mute)">Passés</h3>' + past.map(card).join('') : '');
 }
@@ -297,6 +299,8 @@ function renderDiff() {
   const p = S.programmes.find(x => x.id === S.curProg); if (!p) { close('shDiff'); return; }
   const list = targets(p), env = sentMap(p.id), s = list.filter(m => env[m.id]).length;
   $('xTitle').textContent = p.titre;
+  const img = p.image_url || ''; $('xImg').hidden = !img; if (img && $('xImg').src !== img) $('xImg').src = img;
+  $('xShare').hidden = !img; $('xLinkWrap').hidden = !img; $('xShareHint').hidden = !img;
   $('xMeta').textContent = fmtLong(p.date) + (p.heure ? ' à ' + String(p.heure).slice(0, 5).replace(':', 'h') : '') + (p.lieu ? ' · ' + p.lieu : '');
   $('xMeter').style.width = (list.length ? s / list.length * 100 : 0) + '%';
   $('xCount').textContent = `${s} sur ${list.length} personnes prévenues`;
@@ -327,11 +331,12 @@ function renderForm() {
 }
 
 function renderAll() {
-  renderHeader(); renderSelects(); renderHome(); renderMembers(); renderSuivi(); renderProgs(); renderCulte(); renderCells(); renderTeam();
+  renderHeader(); renderSelects(); renderHome(); renderMembers(); renderSuivi(); renderProgs(); renderCulte(); renderCells(); renderTeam(); renderEvang();
   if ($('v-formulaire').classList.contains('on')) renderForm();
   if ($('shDetail').classList.contains('on')) renderDetail();
   if ($('shDiff').classList.contains('on')) renderDiff();
   if ($('shCellView').classList.contains('on')) renderCellView();
+  if ($('shEvD').classList.contains('on')) renderEvDetail();
   scheduleNotif();
 }
 let rT = null; const renderSoon = () => { clearTimeout(rT); rT = setTimeout(renderAll, 60); };
@@ -344,6 +349,7 @@ const TABLES = {
   programmes: () => sb.from('programmes').select('*').order('date', { ascending: false }).limit(200),
   envois: () => sb.from('envois').select('programme_id,membre_id,le').limit(20000),
   cultes: () => sb.from('cultes').select('*').order('date', { ascending: false }).limit(60),
+  evangelisation: () => sb.from('evangelisation').select('*').order('date_contact', { ascending: false }).limit(10000),
   presences: () => sb.from('presences').select('culte_date,membre_id').gte('culte_date', ymd(new Date(Date.now() - 400 * 864e5))).limit(50000),
 };
 async function load(t) {
@@ -418,6 +424,11 @@ document.addEventListener('click', e => {
   const cl = t.closest('[data-cell]'); if (cl) { S.curCell = cl.dataset.cell; renderCellView(); open('shCellView'); return; }
   const ac = t.closest('[data-addcell]'); if (ac) { setMember(ac.dataset.addcell, { cellule_id: S.curCell }); return; }
   const ue = t.closest('[data-uedit]'); if (ue) { manageUser(ue.dataset.uedit); return; }
+  const ev = t.closest('[data-ev]'); if (ev) { S.curEv = ev.dataset.ev; renderEvDetail(); open('shEvD'); return; }
+  const ec = t.closest('[data-evcall]'); if (ec) { const x = S.evangelisation.find(y => y.id === ec.dataset.evcall); if (x) openExt(telLink(x.tel)); return; }
+  const ew = t.closest('[data-evwa]'); if (ew) { const x = S.evangelisation.find(y => y.id === ew.dataset.evwa); if (x) openExt(waLink(x.tel, fill(S.settings.msg_evang, x))); return; }
+  const ef = t.closest('[data-evf]'); if (ef) { S.eFilter = ef.dataset.evf; renderEvang(); return; }
+  const et = t.closest('[data-evtog]'); if (et) { toggleEv(et.dataset.evtog); return; }
 });
 
 $('fContact').addEventListener('submit', async e => { e.preventDefault(); close('shContact'); await addContact(S.curMember, $('cType').value, $('cNote').value.trim(), $('cStatut').value); toast('Contact enregistré'); });
@@ -450,7 +461,7 @@ function openMember(m, extra = {}) {
   S.markPresentOn = extra.present || null;
   open('shMember'); setTimeout(() => $('mNom').focus(), 80);
 }
-$('fab').addEventListener('click', () => openMember(null));
+$('fab').addEventListener('click', () => location.hash === '#evangelisation' ? openEv(null) : openMember(null));
 $('dEdit').addEventListener('click', () => { const m = S.membres.find(x => x.id === S.curMember); if (m) { close('shDetail'); openMember(m); } });
 $('dDel').addEventListener('click', () => { const m = S.membres.find(x => x.id === S.curMember); if (m) ask(`Supprimer ${m.nom} de l'annuaire ? Son historique sera aussi supprimé.`, async () => {
   const { error } = await sb.from('membres').delete().eq('id', m.id); if (error) return err(error);
@@ -510,9 +521,10 @@ async function markSent(mid) {
   const { error } = await sb.from('envois').upsert({ programme_id: p.id, membre_id: mid, par: S.me?.id }); if (error) return err(error);
   S.envois.push({ programme_id: p.id, membre_id: mid, le: new Date().toISOString() }); renderDiff(); renderProgs(); renderHome();
 }
+function progMsg(p, m) { let t = fill(p.message, m, p); if (p.image_url && $('xLink').checked) t += '\n\nAffiche : ' + p.image_url; return t; }
 function sendTo(mid) {
   const p = S.programmes.find(x => x.id === S.curProg), m = S.membres.find(x => x.id === mid); if (!p || !m) return;
-  openExt(waLink(m.tel, fill(p.message, m, p))); markSent(mid);
+  openExt(waLink(m.tel, progMsg(p, m))); markSent(mid);
 }
 $('xNext').addEventListener('click', () => { const p = S.programmes.find(x => x.id === S.curProg); if (!p) return; const env = sentMap(p.id); const m = targets(p).find(x => !env[x.id]); if (m) sendTo(m.id); });
 $('xCopyMsg').addEventListener('click', () => { const p = S.programmes.find(x => x.id === S.curProg); if (p) copy(fill(p.message, { nom: '' }, p).replace(/\s+!/g, ' !').replace(/Bonjour\s+!/, 'Bonjour !'), 'Message copié : collez-le dans votre liste de diffusion WhatsApp'); });
@@ -522,6 +534,7 @@ function openProg(p) {
   S.editingProg = p?.id || null; $('pTitle').textContent = p ? 'Modifier le programme' : 'Nouveau programme';
   $('pNom').value = p?.titre || ''; $('pDate').value = p?.date || ''; $('pHeure').value = p?.heure ? String(p.heure).slice(0, 5) : ''; $('pLieu').value = p?.lieu || ''; $('pCible').value = p?.cible || 'tous';
   $('pMsg').value = p?.message || 'Bonjour {prenom} ! Vous êtes invité(e) à notre programme « {titre} » ce {date} à {heure}, {lieu}. Venez avec un cœur ouvert, Dieu a quelque chose pour vous ! Que Dieu vous bénisse.';
+  S.progImg = { file: null, url: p?.image_url || '', removed: false }; showProgImg();
   $('pDel').hidden = !p; open('shProg');
 }
 $('btnNewProg').addEventListener('click', () => openProg(null));
@@ -531,6 +544,12 @@ $('pDel').addEventListener('click', () => { const id = S.editingProg; ask('Suppr
 $('fProg').addEventListener('submit', async e => {
   e.preventDefault();
   const data = { titre: $('pNom').value.trim(), date: $('pDate').value, heure: $('pHeure').value, lieu: $('pLieu').value.trim(), cible: $('pCible').value, message: $('pMsg').value };
+  const btn = e.submitter || $('fProg').querySelector('[type=submit]'); btn.disabled = true;
+  try {
+    if (S.progImg?.file) { toast('Envoi de l\'affiche…'); data.image_url = await uploadAffiche(S.progImg.file); }
+    else if (S.progImg?.removed) data.image_url = '';
+  } catch (ex) { btn.disabled = false; return err(ex, 'Affiche non envoyée : '); }
+  btn.disabled = false;
   let id = S.editingProg;
   if (id) { const { error } = await sb.from('programmes').update(data).eq('id', id); if (error) return err(error); }
   else { data.cree_par = S.me?.id; const { data: r, error } = await sb.from('programmes').insert(data).select('id').single(); if (error) return err(error); id = r.id; }
@@ -602,17 +621,17 @@ $('umDel').addEventListener('click', () => {
 /* ---------- paramètres ---------- */
 $('mSettings').addEventListener('click', () => {
   close('shMenu'); const s = S.settings;
-  $('sEglise').value = s.eglise || ''; $('sIndic').value = s.indic || ''; $('sJours').value = s.jours || 7; $('sAbs').value = s.seuil_absences || 3; $('sSalut').value = s.salut || ''; $('sAnniv').value = s.anniv || '';
+  $('sEglise').value = s.eglise || ''; $('sIndic').value = s.indic || ''; $('sJours').value = s.jours || 7; $('sAbs').value = s.seuil_absences || 3; $('sSalut').value = s.salut || ''; $('sAnniv').value = s.anniv || ''; $('sEvang').value = s.msg_evang || '';
   let pref = true; try { pref = localStorage.getItem('rg_notif') !== '0'; } catch {}
   $('sNotif').checked = pref; $('sNotif').parentElement.hidden = !NATIVE;
-  const a = isAdmin(); ['sEglise', 'sIndic', 'sJours', 'sAbs', 'sSalut', 'sAnniv'].forEach(i => $(i).disabled = !a); $('sAdminOnly').hidden = a;
+  const a = isAdmin(); ['sEglise', 'sIndic', 'sJours', 'sAbs', 'sSalut', 'sAnniv', 'sEvang'].forEach(i => $(i).disabled = !a); $('sAdminOnly').hidden = a;
   open('shSet');
 });
 $('fSet').addEventListener('submit', async e => {
   e.preventDefault();
   try { localStorage.setItem('rg_notif', $('sNotif').checked ? '1' : '0'); } catch {}
   if (isAdmin()) {
-    const data = { eglise: $('sEglise').value.trim(), indic: $('sIndic').value.replace(/\D/g, ''), jours: Math.max(1, +$('sJours').value || 7), seuil_absences: Math.max(2, +$('sAbs').value || 3), salut: $('sSalut').value, anniv: $('sAnniv').value };
+    const data = { eglise: $('sEglise').value.trim(), indic: $('sIndic').value.replace(/\D/g, ''), jours: Math.max(1, +$('sJours').value || 7), seuil_absences: Math.max(2, +$('sAbs').value || 3), salut: $('sSalut').value, anniv: $('sAnniv').value, msg_evang: $('sEvang').value };
     const { error } = await sb.from('parametres').update(data).eq('id', 1); if (error) return err(error);
     await loadSettings();
   }
@@ -632,17 +651,19 @@ $('mExport').addEventListener('click', async () => {
   close('shMenu');
   const head = ['Nom', 'Téléphone', 'Quartier', 'Baptisé', 'Sexe', 'Statut', '1re visite', 'Naissance', 'Invité par', 'Parrain', 'Cellule', 'Dernier contact', 'Notes'];
   const rows = [...S.membres].sort(byName).map(m => [m.nom, '+' + intl(m.tel), m.quartier, m.baptise ? 'oui' : 'non', m.sexe, STATUTS[m.statut || 'nouveau'], m.premiere_visite, m.naissance, m.invite_par, profName(m.parrain), cellName(m.cellule_id), m.dernier_contact ? m.dernier_contact.slice(0, 10) : '', m.notes]);
-  const csv = '\ufeff' + [head, ...rows].map(r => r.map(csvCell).join(';')).join('\r\n');
-  const name = 'annuaire-revival-' + today() + '.csv';
+  saveCsv('annuaire-revival-' + today() + '.csv', [head, ...rows]);
+});
+async function saveCsv(name, table) {
+  const csv = '\ufeff' + table.map(r => r.map(csvCell).join(';')).join('\r\n');
   if (NATIVE && plugin('Filesystem') && plugin('Share')) {
     try {
       const r = await plugin('Filesystem').writeFile({ path: name, data: csv, directory: 'CACHE', encoding: 'utf8' });
-      await plugin('Share').share({ title: 'Annuaire Revival', url: r.uri }); return;
+      await plugin('Share').share({ title: name, url: r.uri }); return;
     } catch (ex) { console.warn(ex); }
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = name; document.body.appendChild(a); a.click(); a.remove();
-  toast('Annuaire exporté');
-});
+  toast('Fichier exporté');
+}
 $('fImport').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return; close('shMenu');
   const txt = (await f.text()).replace(/^\ufeff/, ''); const sep = txt.split('\n')[0].includes(';') ? ';' : ',';
@@ -684,6 +705,171 @@ $('mLogout').addEventListener('click', async () => { close('shMenu'); await sb.a
 $('bLogout2').addEventListener('click', async () => { await sb.auth.signOut(); });
 $('mPwd').addEventListener('click', () => { close('shMenu'); $('pwNew').value = ''; $('pwErr').textContent = ''; open('shPwd'); });
 $('fPwd').addEventListener('submit', async e => { e.preventDefault(); const { error } = await sb.auth.updateUser({ password: $('pwNew').value }); if (error) { $('pwErr').textContent = error.message; return; } close('shPwd'); toast('Mot de passe changé'); });
+
+
+/* ---------- affiches des programmes ---------- */
+function showProgImg() {
+  const im = S.progImg || {}; const src = im.file ? URL.createObjectURL(im.file) : (im.removed ? '' : im.url);
+  $('pImgPrev').hidden = !src; if (src) $('pImgPrev').src = src; $('pImgDel').hidden = !src;
+}
+$('pImg').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { S.progImg.file = await shrinkImage(f, 1600, 0.85); S.progImg.removed = false; showProgImg(); }
+  catch { toast('Image illisible, essayez une autre.'); }
+});
+$('pImgDel').addEventListener('click', () => { S.progImg.file = null; S.progImg.removed = true; showProgImg(); });
+function shrinkImage(file, max, q) {
+  return new Promise((res, rej) => {
+    const img = new Image(); const url = URL.createObjectURL(file);
+    img.onload = () => { const r = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement('canvas');
+      c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); c.toBlob(b => b ? res(b) : rej(new Error('conversion')), 'image/jpeg', q); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('image')); }; img.src = url;
+  });
+}
+async function uploadAffiche(blob) {
+  const path = today() + '/' + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)) + '.jpg';
+  const { error } = await sb.storage.from('affiches').upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+  if (error) throw error;
+  return sb.storage.from('affiches').getPublicUrl(path).data.publicUrl;
+}
+$('xShare').addEventListener('click', async () => {
+  const p = S.programmes.find(x => x.id === S.curProg); if (!p?.image_url) return;
+  const text = fill(p.message, { nom: '' }, p).replace(/\s+!/g, ' !').replace(/Bonjour\s+!/, 'Bonjour !');
+  try {
+    const blob = await (await fetch(p.image_url)).blob();
+    if (NATIVE && plugin('Filesystem') && plugin('Share')) {
+      const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
+      const w = await plugin('Filesystem').writeFile({ path: 'affiche.jpg', data: b64, directory: 'CACHE' });
+      await plugin('Share').share({ title: p.titre, text, files: [w.uri] }); return;
+    }
+    const file = new File([blob], 'affiche.jpg', { type: blob.type || 'image/jpeg' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text, title: p.titre }); return; }
+  } catch (ex) { if (ex?.name === 'AbortError') return; console.warn(ex); }
+  copy(text + '\n\nAffiche : ' + p.image_url, 'Partage d\'image impossible ici : message et lien de l\'affiche copiés');
+});
+
+/* ---------- évangélisation ---------- */
+const EV_STATUTS = { a_suivre: 'À suivre', suivi: 'En suivi', venu: 'Venu(e) à l\'église', injoignable: 'Injoignable' };
+const EV_FILTERS = [['tous', 'Tous'], ['mes', 'Mes contacts'], ['conv', 'Convertis'], ['nonconv', 'Non convertis'], ['bapt', 'Baptisés'], ['nonbapt', 'Non baptisés'], ['a_suivre', 'À suivre'], ['suivi', 'En suivi'], ['venu', 'Venus à l\'église'], ['injoignable', 'Injoignables']];
+function evMatch(x, f) {
+  switch (f) { case 'tous': return true; case 'mes': return x.evangeliste === S.me?.id; case 'conv': return !!x.converti; case 'nonconv': return !x.converti;
+    case 'bapt': return !!x.baptise; case 'nonbapt': return !x.baptise; default: return x.statut === f; }
+}
+function evTags(x) {
+  return (x.converti ? '<span class="tag conv">Converti</span>' : '<span class="tag">Non converti</span>') + (x.baptise ? '<span class="tag ok">Baptisé</span>' : '<span class="tag">Non baptisé</span>') +
+    `<span class="tag${x.statut === 'venu' ? ' ok' : x.statut === 'a_suivre' ? ' new' : ''}">${esc(EV_STATUTS[x.statut] || x.statut)}</span>`;
+}
+function evFiltered() {
+  const q = $('eq').value.trim().toLowerCase(), qd = q.replace(/\D/g, ''), fq = $('eQuartier').value, fs = $('eSortie').value;
+  return S.evangelisation.filter(x => evMatch(x, S.eFilter) && (!fq || (x.quartier || '').trim() === fq) && (!fs || (x.sortie || '').trim() === fs) &&
+    (!q || String(x.nom).toLowerCase().includes(q) || String(x.quartier || '').toLowerCase().includes(q) || String(x.sortie || '').toLowerCase().includes(q) || (qd.length > 2 && String(x.tel).replace(/\D/g, '').includes(qd))));
+}
+function renderEvang() {
+  const all = S.evangelisation;
+  $('eTotal').textContent = all.length; $('eConv').textContent = all.filter(x => x.converti).length;
+  $('eBapt').textContent = all.filter(x => x.baptise).length; $('eVenu').textContent = all.filter(x => x.statut === 'venu').length;
+  const qs = [...new Set(all.map(x => (x.quartier || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
+  const ss = [...new Set(all.map(x => (x.sortie || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
+  const sq = $('eQuartier'), cq = sq.value; sq.innerHTML = '<option value="">Tous quartiers</option>' + qs.map(q => `<option${q === cq ? ' selected' : ''}>${esc(q)}</option>`).join('');
+  const so = $('eSortie'), cs = so.value; so.innerHTML = '<option value="">Toutes sorties</option>' + ss.map(q => `<option${q === cs ? ' selected' : ''}>${esc(q)}</option>`).join('');
+  $('dlSorties').innerHTML = ss.map(q => `<option value="${esc(q)}">`).join('');
+  const dq = new Set([...$('dlQuartiers').options].map(o => o.value)); qs.forEach(q => { if (!dq.has(q)) $('dlQuartiers').insertAdjacentHTML('beforeend', `<option value="${esc(q)}">`); });
+  $('eChips').innerHTML = EV_FILTERS.map(([k, l]) => `<button class="chip${k === S.eFilter ? ' on' : ''}" data-evf="${k}">${l}</button>`).join('');
+  const list = evFiltered();
+  $('eCount').textContent = list.length + ' personne' + (list.length > 1 ? 's' : '');
+  $('eList').innerHTML = list.length ? list.slice(0, 400).map(x => `<div class="person"><button class="av" data-ev="${esc(x.id)}" aria-label="Voir ${esc(x.nom)}">${esc(initials(x.nom))}</button>
+    <button class="who" data-ev="${esc(x.id)}"><b>${esc(x.nom)}</b><span>${[x.quartier, x.tel, fmtShort(x.date_contact)].filter(Boolean).map(esc).join(' · ')}</span><br>${evTags(x)}</button>
+    <div class="acts">${x.tel ? `<button class="act" data-evcall="${esc(x.id)}" aria-label="Appeler ${esc(x.nom)}">${ICON.tel}</button><button class="act wa" data-evwa="${esc(x.id)}" aria-label="WhatsApp ${esc(x.nom)}">${ICON.wa}</button>` : ''}</div></div>`).join('') + (list.length > 400 ? '<p class="note">Affinez la recherche pour voir les autres.</p>' : '')
+    : `<p class="empty">${S.loaded ? (all.length ? 'Personne ne correspond.' : 'Aucune personne recensée. Touchez « + Âme gagnée » après chaque sortie d\'évangélisation.') : 'Chargement…'}</p>`;
+  const cnt = f => { const o = {}; all.forEach(x => { const k = f(x); o[k] = (o[k] || 0) + 1; }); return Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 10); };
+  bars($('eBarsQ'), cnt(x => (x.quartier || 'Non renseigné').trim()));
+  bars($('eBarsP'), cnt(x => profName(x.evangeliste) || 'Non renseigné'));
+  bars($('eBarsS'), cnt(x => (x.sortie || 'Non renseignée').trim()));
+  const months = {}; all.forEach(x => { const k = String(x.date_contact).slice(0, 7); months[k] = months[k] || [0, 0]; months[k][0]++; if (x.converti) months[k][1]++; });
+  bars($('eBarsM'), Object.keys(months).sort().slice(-6).map(k => { const d = parseDay(k + '-01'); return [MOIS[d.getMonth()] + ' ' + d.getFullYear(), months[k][0], months[k][0] + (months[k][1] ? ' (' + months[k][1] + ' conv.)' : '')]; }));
+}
+function renderEvDetail() {
+  const x = S.evangelisation.find(y => y.id === S.curEv); if (!x) { close('shEvD'); return; }
+  $('evdNom').textContent = x.nom; $('evdTags').innerHTML = evTags(x);
+  $('evdActs').innerHTML = x.tel ? `<button class="btn sm" data-evcall="${esc(x.id)}">${ICON.tel} Appeler</button><button class="btn sm wa" data-evwa="${esc(x.id)}">${ICON.wa} WhatsApp</button>` : '<p class="note">Pas de numéro enregistré.</p>';
+  const rows = [['Téléphone', x.tel], ['Quartier', x.quartier], ['Sexe', x.sexe === 'F' ? 'Femme' : x.sexe === 'H' ? 'Homme' : ''], ['Rencontré le', fmtDay(x.date_contact)], ['Sortie', x.sortie], ['Évangéliste', profName(x.evangeliste)], ['Dernier contact', x.dernier_contact ? fmtTs(x.dernier_contact) : ''], ['Notes', x.notes]].filter(r => r[1]);
+  $('evdInfo').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+  $('evdToggles').innerHTML = `<button class="step${x.converti ? ' done' : ''}" data-evtog="converti"><i>${x.converti ? '✓' : ''}</i>Converti(e) : a accepté Jésus</button><button class="step${x.baptise ? ' done' : ''}" data-evtog="baptise"><i>${x.baptise ? '✓' : ''}</i>Baptisé(e)</button>`;
+  const m = x.membre_id && S.membres.find(y => y.id === x.membre_id);
+  $('evdTransfer').innerHTML = m ? `<button class="btn sm alt" data-open="${esc(m.id)}">Voir sa fiche de membre</button>` : `<button class="btn sm fire" id="evdToMember">Est venu(e) à l'église : ajouter aux membres</button>`;
+  const h = [...(x.historique || [])].reverse();
+  $('evdHist').innerHTML = h.length ? h.map(s => `<li><b>${esc(TYPES[s.type] || s.type)}</b> <small>${esc(fmtTs(s.le))}${s.par ? ' · ' + esc(profName(s.par)) : ''}</small>${s.note ? '<br>' + esc(s.note) : ''}</li>`).join('') : '<li class="note">Aucun suivi noté.</li>';
+  $('evdBy').textContent = 'Enregistré le ' + fmtTs(x.cree_le) + (x.cree_par ? ' par ' + (profName(x.cree_par) || 'un membre de l\'équipe') : '');
+}
+async function setEv(id, patch, msg) {
+  patch.maj_le = new Date().toISOString();
+  const { error } = await sb.from('evangelisation').update(patch).eq('id', id); if (error) return err(error);
+  await load('evangelisation'); renderAll(); if (msg) toast(msg);
+}
+function toggleEv(k) { const x = S.evangelisation.find(y => y.id === S.curEv); if (x) setEv(x.id, { [k]: !x[k] }, 'Mis à jour'); }
+$('fEvNote').addEventListener('submit', async e => {
+  e.preventDefault(); const x = S.evangelisation.find(y => y.id === S.curEv); if (!x) return;
+  const entry = { le: new Date().toISOString(), type: $('evnType').value, note: $('evnNote').value.trim(), par: S.me?.id };
+  const patch = { historique: [...(x.historique || []), entry].slice(-100), dernier_contact: entry.le };
+  const st = $('evnStatut').value; if (st) patch.statut = st; else if (x.statut === 'a_suivre') patch.statut = 'suivi';
+  await setEv(x.id, patch, 'Suivi enregistré'); $('evnNote').value = ''; $('evnStatut').value = '';
+});
+document.addEventListener('click', async e => {
+  if (!e.target.closest('#evdToMember')) return;
+  const x = S.evangelisation.find(y => y.id === S.curEv); if (!x) return;
+  if (!x.tel || x.tel.replace(/\D/g, '').length < 6) return toast('Ajoutez d\'abord son numéro de téléphone (Modifier).');
+  const tn = intl(x.tel); let m = S.membres.find(y => y.tel_norm === tn);
+  if (!m) {
+    const { data, error } = await sb.from('membres').insert({ nom: x.nom, tel: x.tel, tel_norm: tn, quartier: x.quartier || '', baptise: !!x.baptise, sexe: x.sexe || '', statut: 'nouveau', premiere_visite: today(),
+      invite_par: profName(x.evangeliste) ? 'Évangélisation (' + profName(x.evangeliste) + ')' : 'Évangélisation', notes: x.notes || '', parrain: x.evangeliste || null, parcours: x.baptise ? ['bapteme'] : [], source: 'evangelisation', cree_par: S.me?.id }).select('*').single();
+    if (error) return err(error); m = data;
+  }
+  await setEv(x.id, { membre_id: m.id, statut: 'venu' }, x.nom + ' est maintenant dans l\'annuaire des membres');
+  await load('membres'); renderAll();
+});
+function openEv(x) {
+  S.editingEv = x?.id || null; $('evTitle').textContent = x ? 'Modifier la fiche' : 'Nouvelle personne évangélisée';
+  $('evNom').value = x?.nom || ''; $('evTel').value = x?.tel || ''; $('evQuartier').value = x?.quartier || '';
+  (x?.converti ? $('evConvOui') : $('evConvNon')).checked = true; (x?.baptise ? $('evBaptOui') : $('evBaptNon')).checked = true;
+  $('evSexe').value = x?.sexe || ''; $('evDate').value = x?.date_contact || S.lastEvDate || today();
+  $('evSortie').value = x ? (x.sortie || '') : (S.lastEvSortie || ''); $('evPar').value = x ? (x.evangeliste || '') : (S.me?.id || '');
+  $('evStatut').value = x?.statut || 'a_suivre'; $('evNotes').value = x?.notes || '';
+  $('evSaveNext').hidden = !!x; open('shEv'); setTimeout(() => $('evNom').focus(), 80);
+}
+$('evAdd').addEventListener('click', () => openEv(null));
+$('evdEdit').addEventListener('click', () => { const x = S.evangelisation.find(y => y.id === S.curEv); if (x) { close('shEvD'); openEv(x); } });
+$('evdDel').addEventListener('click', () => { const x = S.evangelisation.find(y => y.id === S.curEv); if (x) ask(`Supprimer ${x.nom} de la liste d'évangélisation ?`, async () => {
+  const { error } = await sb.from('evangelisation').delete().eq('id', x.id); if (error) return err(error);
+  close('shEvD'); await load('evangelisation'); renderAll(); toast('Fiche supprimée'); }); });
+async function saveEv(again) {
+  const nom = $('evNom').value.trim().replace(/\s+/g, ' '), tel = $('evTel').value.trim();
+  if (nom.length < 2) return toast('Indiquez le nom');
+  const tn = tel.replace(/\D/g, '').length >= 6 ? intl(tel) : null;
+  if (tn) { const d = S.evangelisation.find(y => y.id !== S.editingEv && y.tel_norm === tn); if (d) return toast('Ce numéro est déjà enregistré : ' + d.nom); }
+  const data = { nom, tel, tel_norm: tn, quartier: $('evQuartier').value.trim(), converti: $('evConvOui').checked, baptise: $('evBaptOui').checked, sexe: $('evSexe').value,
+    date_contact: $('evDate').value || today(), sortie: $('evSortie').value.trim(), evangeliste: $('evPar').value || null, statut: $('evStatut').value, notes: $('evNotes').value.trim(), maj_le: new Date().toISOString() };
+  $('evSave').disabled = $('evSaveNext').disabled = true;
+  try {
+    if (S.editingEv) { const { error } = await sb.from('evangelisation').update(data).eq('id', S.editingEv); if (error) throw error; }
+    else { data.cree_par = S.me?.id; const { error } = await sb.from('evangelisation').insert(data); if (error) throw error; }
+    S.lastEvDate = data.date_contact; S.lastEvSortie = data.sortie;
+    const member = tn && !S.editingEv && S.membres.find(m => m.tel_norm === tn);
+    toast(S.editingEv ? 'Fiche mise à jour' : nom + ' enregistré(e)' + (member ? ' — déjà membre de l\'église' : ''));
+    await load('evangelisation'); renderAll();
+    if (again) { S.editingEv = null; openEv(null); } else close('shEv');
+  } catch (ex) { err(ex); } finally { $('evSave').disabled = $('evSaveNext').disabled = false; }
+}
+$('fEv').addEventListener('submit', e => { e.preventDefault(); saveEv(false); });
+$('evSaveNext').addEventListener('click', () => { if ($('fEv').reportValidity()) saveEv(true); });
+$('eq').addEventListener('input', renderEvang); $('eQuartier').addEventListener('change', renderEvang); $('eSortie').addEventListener('change', renderEvang);
+$('eCopy').addEventListener('click', () => { const l = evFiltered().filter(x => x.tel); if (!l.length) return toast('Aucun numéro'); copy(l.map(x => '+' + intl(x.tel)).join('\n'), l.length + ' numéros copiés'); });
+$('evExport').addEventListener('click', () => {
+  const head = ['Nom', 'Téléphone', 'Quartier', 'Converti', 'Baptisé', 'Sexe', 'Date', 'Sortie', 'Évangéliste', 'Statut', 'Dernier contact', 'Notes'];
+  const rows = evFiltered().map(x => [x.nom, x.tel ? '+' + intl(x.tel) : '', x.quartier, x.converti ? 'oui' : 'non', x.baptise ? 'oui' : 'non', x.sexe, x.date_contact, x.sortie, profName(x.evangeliste), EV_STATUTS[x.statut], x.dernier_contact ? x.dernier_contact.slice(0, 10) : '', x.notes]);
+  saveCsv('evangelisation-revival-' + today() + '.csv', [head, ...rows]);
+});
 
 /* ---------- authentification ---------- */
 function showAuth(panel, msg) {

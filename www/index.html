@@ -115,6 +115,30 @@
     <div id="progs"></div>
   </div>
 
+  <div class="view" id="v-evangelisation">
+    <div class="sectionhead"><h2>Évangélisation</h2><div class="row-btns"><button class="btn sm alt" id="evExport">Exporter</button><button class="btn sm fire" id="evAdd">+ Âme gagnée</button></div></div>
+    <div class="evstats">
+      <div class="stat"><b id="eTotal">–</b><span>personnes recensées</span></div>
+      <div class="stat hot"><b id="eConv">–</b><span>converties</span></div>
+      <div class="stat"><b id="eBapt">–</b><span>baptisées</span></div>
+      <div class="stat hot"><b id="eVenu">–</b><span>venues à l'église</span></div>
+    </div>
+    <div class="search">
+      <input id="eq" type="search" placeholder="Rechercher nom, numéro, quartier…" aria-label="Rechercher">
+      <select id="eQuartier" aria-label="Quartier"></select>
+      <select id="eSortie" aria-label="Sortie d'évangélisation"></select>
+    </div>
+    <div class="chips" id="eChips"></div>
+    <div class="sectionhead"><p class="note" id="eCount" style="margin:0"></p><button class="btn sm alt" id="eCopy">Copier ces numéros</button></div>
+    <div class="list" id="eList"></div>
+    <div class="grid2" style="margin-top:14px">
+      <section class="card"><h2>Par quartier</h2><div class="bars" id="eBarsQ"></div></section>
+      <section class="card"><h2>Par évangéliste</h2><div class="bars" id="eBarsP"></div></section>
+      <section class="card"><h2>Par sortie</h2><div class="bars" id="eBarsS"></div></section>
+      <section class="card"><h2>Par mois</h2><div class="bars" id="eBarsM"></div></section>
+    </div>
+  </div>
+
   <div class="view" id="v-suivi">
     <div class="sectionhead"><h2>À relancer</h2></div>
     <div class="chips" id="sChips"></div>
@@ -151,7 +175,8 @@
   <a href="#accueil" data-v="accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</a>
   <a href="#membres" data-v="membres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-6"/></svg>Membres</a>
   <a href="#culte" data-v="culte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Culte</a>
-  <a href="#programmes" data-v="programmes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Programmes</a>
+  <a href="#evangelisation" data-v="evangelisation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l18-8-8 18-2-8z"/></svg>Évangéliser</a>
+  <a href="#programmes" data-v="programmes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</a>
   <a href="#suivi" data-v="suivi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Suivi<em class="dot" id="dotSuivi" hidden></em></a>
 </nav>
 </div>
@@ -165,6 +190,7 @@
     <a href="#equipe" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Équipe et comptes</a>
     <a href="#formulaire" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v7h-3"/></svg>Formulaire d'accueil (QR code)</a>
     <button id="mSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Paramètres</button>
+    <a href="#evangelisation" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l18-8-8 18-2-8z"/></svg>Évangélisation</a>
     <button id="mExport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Exporter l'annuaire (Excel)</button>
     <label class="btn alt" for="fImport" style="justify-content:flex-start;min-height:52px;border:1px solid var(--line);background:var(--card)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:22px;color:var(--brand2)"><path d="M12 21V9M7 14l5-5 5 5M4 3h16"/></svg>Importer une liste (CSV)</label>
     <input type="file" id="fImport" accept=".csv,text/csv" hidden>
@@ -248,6 +274,13 @@
     </div>
     <label class="f">Lieu<input id="pLieu" autocomplete="off"></label>
     <label class="f">Destinataires<select id="pCible"></select></label>
+    <div class="f">Affiche du programme (image, facultatif)
+      <div class="imgpick">
+        <img id="pImgPrev" alt="Aperçu de l'affiche" hidden>
+        <div class="row-btns"><label class="btn sm alt" for="pImg">Choisir une image</label><button type="button" class="btn sm danger" id="pImgDel" hidden>Retirer l'image</button></div>
+        <input type="file" id="pImg" accept="image/*" hidden>
+      </div>
+    </div>
     <label class="f">Message<textarea id="pMsg"></textarea><span class="hint">Remplacés automatiquement : {prenom} {nom} {titre} {date} {heure} {lieu}</span></label>
     <div class="row-btns"><button class="btn" type="submit">Enregistrer</button><button class="btn alt" type="button" data-close>Annuler</button><button class="btn danger sm" type="button" id="pDel" hidden>Supprimer</button></div>
   </form>
@@ -256,14 +289,18 @@
 <div class="sheet-bg" id="shDiff"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="xTitle">
   <h2><span id="xTitle"></span><button class="close" data-close aria-label="Fermer">×</button></h2>
   <p class="note" id="xMeta" style="margin-top:-8px"></p>
+  <img class="affiche" id="xImg" alt="Affiche du programme" hidden>
   <div class="meter"><i id="xMeter" style="width:0"></i></div>
   <p class="note" id="xCount"></p>
   <div class="row-btns" style="margin:10px 0 14px">
     <button class="btn sm wa" id="xNext">Envoyer au suivant</button>
     <button class="btn sm alt" id="xCopyMsg">Copier le message</button>
     <button class="btn sm alt" id="xCopyNums">Copier les numéros</button>
+    <button class="btn sm fire" id="xShare" hidden>Partager l'affiche</button>
     <button class="btn sm alt" id="xEdit">Modifier</button>
   </div>
+  <label class="chk" id="xLinkWrap" hidden><input type="checkbox" id="xLink" checked> Ajouter le lien de l'affiche dans chaque message</label>
+  <p class="note" id="xShareHint" hidden style="margin:-4px 0 12px">« Partager l'affiche » envoie l'image avec le message dans un groupe, une liste de diffusion ou votre statut WhatsApp.</p>
   <div class="list" id="xList"></div>
 </div></div>
 
@@ -310,6 +347,54 @@
   <div class="menu"><button id="umRole"></button><button id="umPwd">Donner un nouveau mot de passe</button><button id="umDel" style="color:var(--bad)">Supprimer le compte</button></div>
 </div></div>
 
+<div class="sheet-bg" id="shEv"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="evTitle">
+  <h2><span id="evTitle">Nouvelle personne évangélisée</span><button class="close" data-close aria-label="Fermer">×</button></h2>
+  <form id="fEv">
+    <label class="f">Nom et prénoms<input id="evNom" required autocomplete="off"></label>
+    <div class="two">
+      <label class="f">Téléphone<input id="evTel" type="tel" inputmode="tel" autocomplete="off"></label>
+      <label class="f">Quartier<input id="evQuartier" list="dlQuartiers" autocomplete="off"></label>
+    </div>
+    <div class="f">Converti(e) ? <span class="hint" style="display:inline">(a accepté Jésus)</span>
+      <div class="seg"><label><input type="radio" name="evConv" id="evConvOui"><span>Oui</span></label><label><input type="radio" name="evConv" id="evConvNon" checked><span>Non</span></label></div>
+    </div>
+    <div class="f">Baptisé(e) ?
+      <div class="seg"><label><input type="radio" name="evBapt" id="evBaptOui"><span>Oui</span></label><label><input type="radio" name="evBapt" id="evBaptNon" checked><span>Non</span></label></div>
+    </div>
+    <div class="two">
+      <label class="f">Sexe<select id="evSexe"><option value="">—</option><option value="F">Femme</option><option value="H">Homme</option></select></label>
+      <label class="f">Date<input id="evDate" type="date"></label>
+    </div>
+    <div class="two">
+      <label class="f">Sortie / campagne<input id="evSortie" list="dlSorties" placeholder="Ex. Marché d'Abobo" autocomplete="off"></label>
+      <label class="f">Évangéliste<select id="evPar"></select></label>
+    </div>
+    <datalist id="dlSorties"></datalist>
+    <label class="f">Statut du suivi<select id="evStatut"><option value="a_suivre">À suivre</option><option value="suivi">En suivi</option><option value="venu">Venu(e) à l'église</option><option value="injoignable">Injoignable</option></select></label>
+    <label class="f">Sujet de prière / notes<textarea id="evNotes"></textarea></label>
+    <div class="row-btns"><button class="btn" type="submit" id="evSave">Enregistrer</button><button class="btn alt" type="button" id="evSaveNext">Enregistrer et ajouter un autre</button><button class="btn alt" type="button" data-close>Annuler</button></div>
+  </form>
+</div></div>
+
+<div class="sheet-bg" id="shEvD"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="evdNom">
+  <h2><span id="evdNom"></span><button class="close" data-close aria-label="Fermer">×</button></h2>
+  <div id="evdTags" style="margin-top:-8px"></div>
+  <div class="row-btns" style="margin-top:12px" id="evdActs"></div>
+  <dl class="dl" id="evdInfo"></dl>
+  <div class="steps" id="evdToggles"></div>
+  <div class="row-btns" style="margin:12px 0" id="evdTransfer"></div>
+  <h3 style="font-size:16px;margin:16px 0 6px">Historique du suivi</h3>
+  <ul class="hist" id="evdHist"></ul>
+  <form id="fEvNote" style="margin-top:12px">
+    <div class="two"><label class="f">Contact<select id="evnType"><option value="appel">Appel</option><option value="whatsapp">WhatsApp</option><option value="visite">Visite</option><option value="sms">SMS</option></select></label>
+    <label class="f">Statut<select id="evnStatut"><option value="">Ne pas changer</option><option value="suivi">En suivi</option><option value="venu">Venu(e) à l'église</option><option value="injoignable">Injoignable</option></select></label></div>
+    <label class="f">Note<textarea id="evnNote" placeholder="Comment va la personne ? Prochaine étape…" style="min-height:70px"></textarea></label>
+    <button class="btn sm" type="submit">Ajouter au suivi</button>
+  </form>
+  <div class="row-btns" style="margin-top:16px"><button class="btn alt sm" id="evdEdit">Modifier</button><button class="btn danger sm" id="evdDel">Supprimer</button></div>
+  <p class="note" id="evdBy"></p>
+</div></div>
+
 <div class="sheet-bg" id="shSet"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle">
   <h2><span id="sTitle">Paramètres</span><button class="close" data-close aria-label="Fermer">×</button></h2>
   <form id="fSet">
@@ -320,7 +405,8 @@
     </div>
     <label class="f">Alerte après combien d'absences de suite<input id="sAbs" type="number" min="2" max="10"></label>
     <label class="f">Message de salutation (suivi)<textarea id="sSalut"></textarea></label>
-    <label class="f">Message d'anniversaire<textarea id="sAnniv"></textarea><span class="hint">{prenom} est remplacé par le prénom.</span></label>
+    <label class="f">Message d'anniversaire<textarea id="sAnniv"></textarea></label>
+    <label class="f">Message d'évangélisation (suivi des âmes)<textarea id="sEvang"></textarea><span class="hint">{prenom} est remplacé par le prénom.</span></label>
     <label class="f" style="display:flex;align-items:center;gap:10px;font-weight:600"><input type="checkbox" id="sNotif" style="width:24px;height:24px;margin:0"> Rappel quotidien sur ce téléphone à 8 h (app Android)</label>
     <p class="note" id="sAdminOnly" hidden>Seul un administrateur peut modifier les paramètres partagés.</p>
     <button class="btn" type="submit">Enregistrer</button>
