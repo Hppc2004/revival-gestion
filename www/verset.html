@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Verset de l'année</title>
+<meta name="claude:search" content="Tirage de versets bibliques du ministère Réveil Spirituel. On choisit une carte dans un éventail pour recevoir son verset de l'année, ou un verset au hasard dans toute la Bible (Louis Segond 1910), puis on le partage en texte ou en image. Fond rouge, cartes à bordure dorée, logo RS couronné. Autres noms : carte de promesse, tirage de versets.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#8a1c12">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta property="og:title" content="Votre verset de l'année · Réveil Spirituel">
+<meta property="og:description" content="Choisissez une carte et recevez votre verset.">
+<meta property="og:image" content="https://hppc2004.github.io/revival-gestion/icons/icon-512.png">
+<meta property="og:url" content="https://hppc2004.github.io/revival-gestion/verset.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{height:100%}
+body{margin:0;min-height:100%;color-scheme:dark;color:#fff;font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;
+background:#8a1c12 radial-gradient(ellipse 75% 60% at 50% 44%,#c5301f 0,#a3251a 48%,#8a1c12 100%) no-repeat;display:flex;flex-direction:column;align-items:center}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #ffd777;outline-offset:3px}
+header{text-align:center;padding:22px 16px 0}
+header img{width:84px;height:107px;display:block;margin:0 auto 8px}
+header p{margin:0;font-weight:700;color:#ffd777}
+h1{font:700 clamp(30px,6.5vw,46px)/1.08 Sora,sans-serif;margin:4px 0 0;text-wrap:balance}
+nav{display:flex;gap:4px;background:#6b130b;border-radius:999px;padding:4px;margin:18px 16px 0}
+nav button{border:0;background:none;border-radius:999px;min-height:44px;padding:0 18px;font-weight:700;font-size:15px}
+nav [aria-pressed=true]{background:#fff;color:#8a1c12}
+main{width:100%;max-width:720px;padding:16px 16px 36px;flex:1;display:flex;flex-direction:column;align-items:center}
+#sub{margin:0;text-align:center;max-width:34em;text-wrap:balance}
+#name{display:block;width:min(300px,100%);height:48px;margin:14px auto 0;border-radius:12px;border:1px solid #e9b44c;background:#6b130b;padding:0 16px;font-size:16px;text-align:center}
+#name::placeholder{color:#f3c9c0}
+#fan{position:relative;width:100%;height:clamp(250px,58vw,330px);margin-top:20px}
+#fan button{--w:clamp(112px,29vw,168px);position:absolute;left:50%;top:22px;width:var(--w);aspect-ratio:5/7;margin-left:calc(var(--w)/-2);padding:0;border:0;background:none;transform-origin:50% 175%;transform:rotate(calc(var(--i)*9.5deg));transition:transform .28s cubic-bezier(.2,.8,.3,1)}
+#fan button:hover,#fan button:focus-visible{transform:rotate(calc(var(--i)*9.5deg)) translateY(-20px)}
+#fan.go button{transform:rotate(0deg)}
+#fan.go .pick{transform:translateY(-16px) scale(1.12);z-index:2}
+.back{display:grid;place-items:center;width:100%;height:100%;border-radius:12px;background:#fff;border:2px solid #d99a2b;box-shadow:0 5px 14px rgba(50,5,0,.42);position:relative}
+.back::before{content:"";position:absolute;inset:6px;border:1px solid #d99a2b;border-radius:7px}
+.back img{width:56%;height:auto}
+#done{text-align:center;margin-top:4px}
+#done p{margin:0 0 6px;font-size:15px}
+#done button{border:1px solid #e9b44c;background:none;border-radius:999px;min-height:44px;padding:0 16px;margin:3px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#res{width:100%;display:flex;flex-direction:column;align-items:center}
+article{width:100%;max-width:560px;background:#fffaf3;color:#2a0f0a;border-radius:20px;border:3px solid #d99a2b;padding:34px 30px 30px;position:relative;text-align:center;box-shadow:0 18px 44px rgba(50,5,0,.45)}
+article::before{content:"";position:absolute;inset:8px;border:1px solid #d99a2b;border-radius:12px;pointer-events:none}
+article.in{animation:open .6s cubic-bezier(.2,.8,.3,1)}
+@keyframes open{from{transform:perspective(1200px) rotateY(88deg) scale(.85)}to{transform:none}}
+#for{margin:0 0 16px;color:#8a1c12;font-weight:700}
+blockquote{margin:0;font:600 24px/1.42 Sora,sans-serif;text-wrap:pretty;overflow-wrap:break-word}
+blockquote.m{font-size:20px}blockquote.l{font-size:17px;line-height:1.5}
+cite{display:block;font:700 19px Sora,sans-serif;color:#b3261e;margin-top:20px}
+#ctx{text-align:start;border-top:1px solid #e3c894;margin-top:20px;padding-top:14px}
+#ctx p{margin:0 0 8px}#ctx b{color:#b3261e}#ctx .me{font-weight:700}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px;width:100%;max-width:560px}
+.acts>*{flex:1 1 200px;display:grid;place-items:center;min-height:50px;border-radius:14px;border:1px solid #e9b44c;background:none;color:#fff;font-weight:700;text-decoration:none;padding:0 14px;text-align:center}
+.acts .a{background:#ffd777;color:#5a0f08;border-color:#ffd777}
+#msg{min-height:24px;margin:10px 0 0;text-align:center}
+footer{font-size:14px;text-align:center;padding:0 16px 22px;color:#ffe0d8}
+dialog{border:0;border-radius:18px;background:#5a0f08;color:#fff;padding:16px;width:min(440px,calc(100vw - 24px));max-height:94vh;text-align:center}
+dialog::backdrop{background:rgba(40,4,0,.8)}
+dialog img{display:block;max-width:100%;max-height:68vh;margin:0 auto;border-radius:10px;-webkit-touch-callout:default}
+dialog p{margin:12px 0}dialog button{width:100%;min-height:48px;border:0;border-radius:12px;background:#ffd777;color:#5a0f08;font-weight:700}
+@media(max-width:420px){article{padding:30px 24px 26px}blockquote{font-size:21px}blockquote.m{font-size:18px}blockquote.l{font-size:16px}nav button{padding:0 14px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><img src="icons/logo-rs.png" alt="Logo Réveil Spirituel"><p>Réveil Spirituel</p><h1 id="h">Votre verset de l'année</h1></header>
+<nav aria-label="Type de tirage"><button id="tAn" aria-pressed="true">Verset de l'année</button><button id="tBi" aria-pressed="false">Toute la Bible</button></nav>
+<main>
+<div id="draw" style="width:100%">
+<p id="sub" style="margin-inline:auto"></p>
+<input id="name" maxlength="30" autocomplete="given-name" placeholder="Votre prénom (facultatif)" aria-label="Votre prénom, facultatif">
+<div id="fan"></div>
+<div id="done" hidden><p>Déjà tirés sur ce téléphone</p><div id="chips"></div></div>
+</div>
+<div id="res" hidden>
+<article id="card" tabindex="-1"><p id="for"></p><blockquote id="txt"></blockquote><cite id="ref"></cite><div id="ctx" hidden></div></article>
+<div class="acts"><a class="a" id="wa" target="_blank" rel="noopener">Partager sur WhatsApp</a><button class="a" id="img">Image à partager</button><button id="read">Lire le passage</button><button id="copy">Copier le texte</button><button id="again"></button></div>
+</div>
+<p id="msg" role="status"></p>
+</main>
+<footer>Bible Louis Segond 1910</footer>
+<dialog id="dlg"><img id="pic" alt="Carte du verset"><p>Appuyez longuement sur l'image pour l'enregistrer ou la partager.</p><button id="close">Fermer</button></dialog>
+<script>
+{
+const P=[["Genèse", 12, 2, "Je ferai de toi une grande nation, et je te bénirai ; je rendrai ton nom grand, et tu seras une source de bénédiction."],
+["Genèse", 28, 15, "Voici, je suis avec toi, je te garderai partout où tu iras, et je te ramènerai dans ce pays ; car je ne t’abandonnerai point, que je n’aie exécuté ce que je te dis."],
+["Exode", 14, 14, "L’Éternel combattra pour vous ; et vous, gardez le silence."],
+["Exode", 15, 2, "L’Éternel est ma force et le sujet de mes louanges ; C’est lui qui m’a sauvé. Il est mon Dieu : je le célébrerai ; Il est le Dieu de mon père : je l’exalterai."],
+["Exode", 33, 14, "L’Éternel répondit : Je marcherai moi-même avec toi, et je te donnerai du repos."],
+["Nombres", 6, 24, "Que l’Éternel te bénisse, et qu’il te garde !"],
+["Deutéronome", 28, 13, "L’Éternel fera de toi la tête et non la queue, tu seras toujours en haut et tu ne seras jamais en bas, lorsque tu obéiras aux commandements de l’Éternel, ton Dieu, que je te prescris aujourd’hui, lorsque tu les observeras et les mettras en pratique."],
+["Deutéronome", 31, 6, "Fortifiez-vous et ayez du courage ! Ne craignez point et ne soyez point effrayés devant eux ; car l’Éternel, ton Dieu, marchera lui-même avec toi, il ne te délaissera point, il ne t’abandonnera point."],
+["Deutéronome", 31, 8, "L’Éternel marchera lui-même devant toi, il sera lui-même avec toi, il ne te délaissera point, il ne t’abandonnera point ; ne crains point, et ne t’effraie point."],
+["Josué", 1, 8, "Que ce livre de la loi ne s’éloigne point de ta bouche ; médite-le jour et nuit, pour agir fidèlement selon tout ce qui y est écrit ; car c’est alors que tu auras du succès dans tes entreprises, c’est alors que tu réussiras."],
+["Josué", 1, 9, "Ne t’ai-je pas donné cet ordre : Fortifie-toi et prends courage ? Ne t’effraie point et ne t’épouvante point, car l’Éternel, ton Dieu, est avec toi dans tout ce que tu entreprendras."],
+["2 Samuel", 22, 31, "Les voies de Dieu sont parfaites, La parole de l’Éternel est éprouvée ; Il est un bouclier pour tous ceux qui se confient en lui."],
+["1 Chroniques", 16, 11, "Ayez recours à l’Éternel et à son appui, Cherchez continuellement sa face !"],
+["2 Chroniques", 7, 14, "Si mon peuple sur qui est invoqué mon nom s’humilie, prie, et cherche ma face, et s’il se détourne de ses mauvaises voies, — je l’exaucerai des cieux, je lui pardonnerai son péché, et je guérirai son pays."],
+["2 Chroniques", 15, 7, "Vous donc, fortifiez-vous, et ne laissez pas vos mains s’affaiblir, car il y aura un salaire pour vos œuvres."],
+["2 Chroniques", 20, 20, "Confiez-vous en l’Éternel, votre Dieu, et vous serez affermis ; confiez-vous en ses prophètes, et vous réussirez."],
+["Néhémie", 8, 10, "Ne vous affligez pas, car la joie de l’Éternel sera votre force."],
+["Job", 22, 28, "À tes résolutions répondra le succès ; Sur tes sentiers brillera la lumière."],
+["Job", 42, 2, "Je reconnais que tu peux tout, Et que rien ne s’oppose à tes pensées."],
+["Psaume", 1, 3, "Il est comme un arbre planté près d’un courant d’eau, Qui donne son fruit en sa saison, Et dont le feuillage ne se flétrit point : Tout ce qu’il fait lui réussit."],
+["Psaume", 16, 8, "J’ai constamment l’Éternel sous mes yeux ; Quand il est à ma droite, je ne chancelle pas."],
+["Psaume", 16, 11, "Tu me feras connaître le sentier de la vie ; Il y a d’abondantes joies devant ta face, Des délices éternelles à ta droite."],
+["Psaume", 18, 30, "Avec toi je me précipite sur une troupe en armes, Avec mon Dieu je franchis une muraille."],
+["Psaume", 18, 33, "C’est Dieu qui me ceint de force, Et qui me conduit dans la voie droite."],
+["Psaume", 20, 5, "Qu’il te donne ce que ton cœur désire, Et qu’il accomplisse tous tes desseins !"],
+["Psaume", 23, 1, "L’Éternel est mon berger : je ne manquerai de rien."],
+["Psaume", 23, 4, "Quand je marche dans la vallée de l’ombre de la mort, Je ne crains aucun mal, car tu es avec moi : Ta houlette et ton bâton me rassurent."],
+["Psaume", 23, 6, "Oui, le bonheur et la grâce m’accompagneront Tous les jours de ma vie, Et j’habiterai dans la maison de l’Éternel Jusqu’à la fin de mes jours."],
+["Psaume", 27, 1, "L’Éternel est ma lumière et mon salut : De qui aurais-je crainte ? L’Éternel est le soutien de ma vie : De qui aurais-je peur ?"],
+["Psaume", 27, 14, "Espère en l’Éternel ! Fortifie-toi et que ton cœur s’affermisse ! Espère en l’Éternel !"],
+["Psaume", 28, 7, "L’Éternel est ma force et mon bouclier ; En lui mon cœur se confie, et je suis secouru ; J’ai de l’allégresse dans le cœur, Et je le loue par mes chants."],
+["Psaume", 30, 6, "Car sa colère dure un instant, Mais sa grâce toute la vie ; Le soir arrivent les pleurs, Et le matin l’allégresse."],
+["Psaume", 32, 8, "Je t’instruirai et te montrerai la voie que tu dois suivre ; Je te conseillerai, j’aurai le regard sur toi."],
+["Psaume", 34, 6, "Quand on tourne vers lui les regards, on est rayonnant de joie, Et le visage ne se couvre pas de honte."],
+["Psaume", 34, 9, "Sentez et voyez combien l’Éternel est bon ! Heureux l’homme qui cherche en lui son refuge !"],
+["Psaume", 34, 11, "Les lionceaux éprouvent la disette et la faim, Mais ceux qui cherchent l’Éternel ne sont privés d’aucun bien."],
+["Psaume", 34, 20, "Le malheur atteint souvent le juste, Mais l’Éternel l’en délivre toujours."],
+["Psaume", 37, 4, "Fais de l’Éternel tes délices, Et il te donnera ce que ton cœur désire."],
+["Psaume", 37, 5, "Recommande ton sort à l’Éternel, Mets en lui ta confiance, et il agira."],
+["Psaume", 40, 2, "J’avais mis en l’Éternel mon espérance ; Et il s’est incliné vers moi, il a écouté mes cris."],
+["Psaume", 46, 2, "Dieu est pour nous un refuge et un appui, Un secours qui ne manque jamais dans la détresse."],
+["Psaume", 46, 11, "Arrêtez, et sachez que je suis Dieu : Je domine sur les nations, je domine sur la terre."],
+["Psaume", 50, 15, "Et invoque-moi au jour de la détresse ; Je te délivrerai, et tu me glorifieras."],
+["Psaume", 55, 23, "Remets ton sort à l’Éternel, et il te soutiendra, Il ne laissera jamais chanceler le juste."],
+["Psaume", 62, 2, "Oui, c’est en Dieu que mon âme se confie ; De lui vient mon salut."],
+["Psaume", 84, 12, "Car l’Éternel Dieu est un soleil et un bouclier, L’Éternel donne la grâce et la gloire, Il ne refuse aucun bien à ceux qui marchent dans l’intégrité."],
+["Psaume", 90, 12, "Enseigne-nous à bien compter nos jours, Afin que nous appliquions notre cœur à la sagesse."],
+["Psaume", 90, 17, "Que la grâce de l’Éternel, notre Dieu, soit sur nous ! Affermis l’ouvrage de nos mains, Oui, affermis l’ouvrage de nos mains !"],
+["Psaume", 91, 1, "Celui qui demeure sous l’abri du Très Haut Repose à l’ombre du Tout Puissant."],
+["Psaume", 91, 11, "Car il ordonnera à ses anges De te garder dans toutes tes voies."],
+["Psaume", 92, 13, "Les justes croissent comme le palmier, Ils s’élèvent comme le cèdre du Liban."],
+["Psaume", 103, 2, "Mon âme, bénis l’Éternel, Et n’oublie aucun de ses bienfaits !"],
+["Psaume", 118, 17, "Je ne mourrai pas, je vivrai, Et je raconterai les œuvres de l’Éternel."],
+["Psaume", 118, 24, "C’est ici la journée que l’Éternel a faite : Qu’elle soit pour nous un sujet d’allégresse et de joie !"],
+["Psaume", 119, 105, "Ta parole est une lampe à mes pieds, Et une lumière sur mon sentier."],
+["Psaume", 121, 7, "L’Éternel te gardera de tout mal, Il gardera ton âme."],
+["Psaume", 121, 8, "L’Éternel gardera ton départ et ton arrivée, Dès maintenant et à jamais."],
+["Psaume", 126, 5, "Ceux qui sèment avec larmes Moissonneront avec chants d’allégresse."],
+["Psaume", 138, 8, "L’Éternel agira en ma faveur. Éternel, ta bonté dure toujours, N’abandonne pas les œuvres de tes mains !"],
+["Psaume", 145, 18, "L’Éternel est près de tous ceux qui l’invoquent, De tous ceux qui l’invoquent avec sincérité."],
+["Proverbes", 3, 5, "Confie-toi en l’Éternel de tout ton cœur, Et ne t’appuie pas sur ta sagesse."],
+["Proverbes", 3, 6, "Reconnais-le dans toutes tes voies, Et il aplanira tes sentiers."],
+["Proverbes", 4, 18, "Le sentier des justes est comme la lumière resplendissante, Dont l’éclat va croissant jusqu’au milieu du jour."],
+["Proverbes", 10, 22, "C’est la bénédiction de l’Éternel qui enrichit, Et il ne la fait suivre d’aucun chagrin."],
+["Proverbes", 16, 3, "Recommande à l’Éternel tes œuvres, Et tes projets réussiront."],
+["Proverbes", 18, 10, "Le nom de l’Éternel est une tour forte ; Le juste s’y réfugie, et se trouve en sûreté."],
+["Proverbes", 23, 18, "Car il est un avenir, Et ton espérance ne sera pas anéantie."],
+["Ésaïe", 9, 1, "Le peuple qui marchait dans les ténèbres Voit une grande lumière ; Sur ceux qui habitaient le pays de l’ombre de la mort Une lumière resplendit."],
+["Ésaïe", 12, 2, "Voici, Dieu est ma délivrance, Je serai plein de confiance, et je ne craindrai rien ; Car l’Éternel, l’Éternel est ma force et le sujet de mes louanges ; C’est lui qui m’a sauvé."],
+["Ésaïe", 26, 3, "À celui qui est ferme dans ses sentiments Tu assures la paix, la paix, Parce qu’il se confie en toi."],
+["Ésaïe", 30, 21, "Tes oreilles entendront derrière toi la voix qui dira : Voici le chemin, marchez-y ! Car vous iriez à droite, ou vous iriez à gauche."],
+["Ésaïe", 40, 29, "Il donne de la force à celui qui est fatigué, Et il augmente la vigueur de celui qui tombe en défaillance."],
+["Ésaïe", 40, 31, "Mais ceux qui se confient en l’Éternel renouvellent leur force. Ils prennent le vol comme les aigles ; Ils courent, et ne se lassent point, Ils marchent, et ne se fatiguent point."],
+["Ésaïe", 41, 10, "Ne crains rien, car je suis avec toi ; Ne promène pas des regards inquiets, car je suis ton Dieu ; Je te fortifie, je viens à ton secours, Je te soutiens de ma droite triomphante."],
+["Ésaïe", 41, 13, "Car je suis l’Éternel, ton Dieu, Qui fortifie ta droite, Qui te dis : Ne crains rien, Je viens à ton secours."],
+["Ésaïe", 43, 1, "Ainsi parle maintenant l’Éternel, qui t’a créé, ô Jacob ! Celui qui t’a formé, ô Israël ! Ne crains rien, car je te rachète, Je t’appelle par ton nom : tu es à moi !"],
+["Ésaïe", 43, 2, "Si tu traverses les eaux, je serai avec toi ; Et les fleuves, ils ne te submergeront point ; Si tu marches dans le feu, tu ne te brûleras pas, Et la flamme ne t’embrasera pas."],
+["Ésaïe", 43, 19, "Voici, je vais faire une chose nouvelle, sur le point d’arriver : Ne la connaîtrez-vous pas ? Je mettrai un chemin dans le désert, Et des fleuves dans la solitude."],
+["Ésaïe", 45, 2, "Je marcherai devant toi, J’aplanirai les chemins montueux, Je romprai les portes d’airain, Et je briserai les verrous de fer."],
+["Ésaïe", 48, 17, "Ainsi parle l’Éternel, ton rédempteur, le Saint d’Israël : Moi, l’Éternel, ton Dieu, je t’instruis pour ton bien, Je te conduis dans la voie que tu dois suivre."],
+["Ésaïe", 54, 10, "Quand les montagnes s’éloigneraient, Quand les collines chancelleraient, Mon amour ne s’éloignera point de toi, Et mon alliance de paix ne chancellera point, Dit l’Éternel, qui a compassion de toi."],
+["Ésaïe", 54, 17, "Toute arme forgée contre toi sera sans effet ; Et toute langue qui s’élèvera en justice contre toi, Tu la condamneras. Tel est l’héritage des serviteurs de l’Éternel, Tel est le salut qui leur viendra de moi, Dit l’Éternel."],
+["Ésaïe", 55, 11, "Ainsi en est-il de ma parole, qui sort de ma bouche : Elle ne retourne point à moi sans effet, Sans avoir exécuté ma volonté Et accompli mes desseins."],
+["Ésaïe", 58, 11, "L’Éternel sera toujours ton guide, Il rassasiera ton âme dans les lieux arides, Et il redonnera de la vigueur à tes membres ; Tu seras comme un jardin arrosé, Comme une source dont les eaux ne tarissent pas."],
+["Ésaïe", 60, 1, "Lève-toi, sois éclairée, car ta lumière arrive, Et la gloire de l’Éternel se lève sur toi."],
+["Ésaïe", 61, 7, "Au lieu de votre opprobre, vous aurez une portion double ; Au lieu de l’ignominie, ils seront joyeux de leur part ; Ils posséderont ainsi le double dans leur pays, Et leur joie sera éternelle."],
+["Jérémie", 1, 19, "Ils te feront la guerre, mais ils ne te vaincront pas ; car je suis avec toi pour te délivrer, dit l’Éternel."],
+["Jérémie", 17, 7, "Béni soit l’homme qui se confie dans l’Éternel, Et dont l’Éternel est l’espérance !"],
+["Jérémie", 29, 11, "Car je connais les projets que j’ai formés sur vous, dit l’Éternel, projets de paix et non de malheur, afin de vous donner un avenir et de l’espérance."],
+["Jérémie", 29, 13, "Vous me chercherez, et vous me trouverez, si vous me cherchez de tout votre cœur."],
+["Jérémie", 31, 3, "De loin l’Éternel se montre à moi : Je t’aime d’un amour éternel ; C’est pourquoi je te conserve ma bonté."],
+["Jérémie", 32, 27, "Voici, je suis l’Éternel, le Dieu de toute chair. Y a-t-il rien qui soit étonnant de ma part ?"],
+["Jérémie", 33, 3, "Invoque-moi, et je te répondrai ; Je t’annoncerai de grandes choses, des choses cachées, Que tu ne connais pas."],
+["Lamentations", 3, 22, "Les bontés de l’Éternel ne sont pas épuisées, Ses compassions ne sont pas à leur terme."],
+["Lamentations", 3, 25, "L’Éternel a de la bonté pour qui espère en lui, Pour l’âme qui le cherche."],
+["Ézéchiel", 36, 26, "Je vous donnerai un cœur nouveau, et je mettrai en vous un esprit nouveau ; j’ôterai de votre corps le cœur de pierre, et je vous donnerai un cœur de chair."],
+["Joël", 2, 25, "Je vous remplacerai les années Qu’ont dévorées la sauterelle, Le jélek, le hasil et le gazam, Ma grande armée que j’avais envoyée contre vous."],
+["Joël", 2, 28, "Après cela, je répandrai mon esprit sur toute chair ; Vos fils et vos filles prophétiseront, Vos vieillards auront des songes, Et vos jeunes gens des visions."],
+["Michée", 7, 7, "Pour moi, je regarderai vers l’Éternel, Je mettrai mon espérance dans le Dieu de mon salut ; Mon Dieu m’exaucera."],
+["Nahum", 1, 7, "L’Éternel est bon, Il est un refuge au jour de la détresse ; Il connaît ceux qui se confient en lui."],
+["Habacuc", 2, 3, "Car c’est une prophétie dont le temps est déjà fixé, Elle marche vers son terme, et elle ne mentira pas ; Si elle tarde, attends-la, Car elle s’accomplira, elle s’accomplira certainement."],
+["Habacuc", 3, 19, "L’Éternel, le Seigneur, est ma force ; Il rend mes pieds semblables à ceux des biches, Et il me fait marcher sur mes lieux élevés."],
+["Sophonie", 3, 17, "L’Éternel, ton Dieu, est au milieu de toi, comme un héros qui sauve ; Il fera de toi sa plus grande joie ; Il gardera le silence dans son amour ; Il aura pour toi des transports d’allégresse."],
+["Aggée", 2, 9, "La gloire de cette dernière maison sera plus grande Que celle de la première, Dit l’Éternel des armées ; Et c’est dans ce lieu que je donnerai la paix, Dit l’Éternel des armées."],
+["Zacharie", 4, 6, "Alors il reprit et me dit : C’est ici la parole que l’Éternel adresse à Zorobabel : Ce n’est ni par la puissance ni par la force, mais c’est par mon esprit, dit l’Éternel des armées."],
+["Malachie", 3, 10, "Apportez à la maison du trésor toutes les dîmes, Afin qu’il y ait de la nourriture dans ma maison ; Mettez-moi de la sorte à l’épreuve, Dit l’Éternel des armées. Et vous verrez si je n’ouvre pas pour vous les écluses des cieux, Si je ne répands pas sur vous la bénédiction en abondance."],
+["Malachie", 4, 2, "Mais pour vous qui craignez mon nom, se lèvera Le soleil de la justice, Et la guérison sera sous ses ailes ; Vous sortirez, et vous sauterez comme les veaux d’une étable."],
+["Matthieu", 5, 14, "Vous êtes la lumière du monde. Une ville située sur une montagne ne peut être cachée."],
+["Matthieu", 5, 16, "Que votre lumière luise ainsi devant les hommes, afin qu’ils voient vos bonnes œuvres, et qu’ils glorifient votre Père qui est dans les cieux."],
+["Matthieu", 6, 33, "Cherchez premièrement le royaume et la justice de Dieu ; et toutes ces choses vous seront données par-dessus."],
+["Matthieu", 7, 7, "Demandez, et l’on vous donnera ; cherchez, et vous trouverez ; frappez, et l’on vous ouvrira."],
+["Matthieu", 11, 28, "Venez à moi, vous tous qui êtes fatigués et chargés, et je vous donnerai du repos."],
+["Matthieu", 19, 26, "Jésus les regarda, et leur dit : Aux hommes cela est impossible, mais à Dieu tout est possible."],
+["Matthieu", 28, 20, "Voici, je suis avec vous tous les jours, jusqu’à la fin du monde."],
+["Marc", 9, 23, "Jésus lui dit : Si tu peux !… Tout est possible à celui qui croit."],
+["Marc", 11, 24, "C’est pourquoi je vous dis : Tout ce que vous demanderez en priant, croyez que vous l’avez reçu, et vous le verrez s’accomplir."],
+["Luc", 1, 37, "Car rien n’est impossible à Dieu."],
+["Luc", 1, 45, "Heureuse celle qui a cru, parce que les choses qui lui ont été dites de la part du Seigneur auront leur accomplissement."],
+["Luc", 6, 38, "Donnez, et il vous sera donné : on versera dans votre sein une bonne mesure, serrée, secouée et qui déborde ; car on vous mesurera avec la mesure dont vous vous serez servis."],
+["Luc", 12, 32, "Ne crains point, petit troupeau ; car votre Père a trouvé bon de vous donner le royaume."],
+["Luc", 18, 27, "Jésus répondit : Ce qui est impossible aux hommes est possible à Dieu."],
+["Jean", 1, 12, "Mais à tous ceux qui l’ont reçue, à ceux qui croient en son nom, elle a donné le pouvoir de devenir enfants de Dieu."],
+["Jean", 3, 16, "Car Dieu a tant aimé le monde qu’il a donné son Fils unique, afin que quiconque croit en lui ne périsse point, mais qu’il ait la vie éternelle."],
+["Jean", 8, 12, "Jésus leur parla de nouveau, et dit : Je suis la lumière du monde ; celui qui me suit ne marchera pas dans les ténèbres, mais il aura la lumière de la vie."],
+["Jean", 8, 36, "Si donc le Fils vous affranchit, vous serez réellement libres."],
+["Jean", 10, 10, "Le voleur ne vient que pour dérober, égorger et détruire ; moi, je suis venu afin que les brebis aient la vie, et qu’elles soient dans l’abondance."],
+["Jean", 11, 40, "Jésus lui dit : Ne t’ai-je pas dit que, si tu crois, tu verras la gloire de Dieu ?"],
+["Jean", 14, 13, "Et tout ce que vous demanderez en mon nom, je le ferai, afin que le Père soit glorifié dans le Fils."],
+["Jean", 14, 27, "Je vous laisse la paix, je vous donne ma paix. Je ne vous donne pas comme le monde donne. Que votre cœur ne se trouble point, et ne s’alarme point."],
+["Jean", 15, 5, "Je suis le cep, vous êtes les sarments. Celui qui demeure en moi et en qui je demeure porte beaucoup de fruit, car sans moi vous ne pouvez rien faire."],
+["Jean", 15, 7, "Si vous demeurez en moi, et que mes paroles demeurent en vous, demandez ce que vous voudrez, et cela vous sera accordé."],
+["Jean", 15, 16, "Ce n’est pas vous qui m’avez choisi ; mais moi, je vous ai choisis, et je vous ai établis, afin que vous alliez, et que vous portiez du fruit, et que votre fruit demeure, afin que ce que vous demanderez au Père en mon nom, il vous le donne."],
+["Jean", 16, 33, "Je vous ai dit ces choses, afin que vous ayez la paix en moi. Vous aurez des tribulations dans le monde ; mais prenez courage, j’ai vaincu le monde."],
+["Actes", 1, 8, "Mais vous recevrez une puissance, le Saint Esprit survenant sur vous, et vous serez mes témoins à Jérusalem, dans toute la Judée, dans la Samarie, et jusqu’aux extrémités de la terre."],
+["Romains", 5, 5, "Or, l’espérance ne trompe point, parce que l’amour de Dieu est répandu dans nos cœurs par le Saint Esprit qui nous a été donné."],
+["Romains", 8, 28, "Nous savons, du reste, que toutes choses concourent au bien de ceux qui aiment Dieu, de ceux qui sont appelés selon son dessein."],
+["Romains", 8, 31, "Que dirons-nous donc à l’égard de ces choses ? Si Dieu est pour nous, qui sera contre nous ?"],
+["Romains", 8, 37, "Mais dans toutes ces choses nous sommes plus que vainqueurs par celui qui nous a aimés."],
+["Romains", 12, 2, "Ne vous conformez pas au siècle présent, mais soyez transformés par le renouvellement de l’intelligence, afin que vous discerniez quelle est la volonté de Dieu, ce qui est bon, agréable et parfait."],
+["Romains", 12, 12, "Réjouissez-vous en espérance. Soyez patients dans l’affliction. Persévérez dans la prière."],
+["Romains", 15, 13, "Que le Dieu de l’espérance vous remplisse de toute joie et de toute paix dans la foi, pour que vous abondiez en espérance, par la puissance du Saint Esprit !"],
+["1 Corinthiens", 2, 9, "Mais, comme il est écrit, ce sont des choses que l’œil n’a point vues, que l’oreille n’a point entendues, et qui ne sont point montées au cœur de l’homme, des choses que Dieu a préparées pour ceux qui l’aiment."],
+["1 Corinthiens", 15, 57, "Mais grâces soient rendues à Dieu, qui nous donne la victoire par notre Seigneur Jésus Christ !"],
+["1 Corinthiens", 15, 58, "Ainsi, mes frères bien-aimés, soyez fermes, inébranlables, travaillant de mieux en mieux à l’œuvre du Seigneur, sachant que votre travail ne sera pas vain dans le Seigneur."],
+["2 Corinthiens", 2, 14, "Grâces soient rendues à Dieu, qui nous fait toujours triompher en Christ, et qui répand par nous en tout lieu l’odeur de sa connaissance !"],
+["2 Corinthiens", 4, 16, "C’est pourquoi nous ne perdons pas courage. Et lors même que notre homme extérieur se détruit, notre homme intérieur se renouvelle de jour en jour."],
+["2 Corinthiens", 5, 7, "Car nous marchons par la foi et non par la vue."],
+["2 Corinthiens", 5, 17, "Si quelqu’un est en Christ, il est une nouvelle créature. Les choses anciennes sont passées ; voici, toutes choses sont devenues nouvelles."],
+["2 Corinthiens", 9, 8, "Et Dieu peut vous combler de toutes sortes de grâces, afin que, possédant toujours en toutes choses de quoi satisfaire à tous vos besoins, vous ayez encore en abondance pour toute bonne œuvre."],
+["2 Corinthiens", 12, 9, "Et il m’a dit : Ma grâce te suffit, car ma puissance s’accomplit dans la faiblesse. Je me glorifierai donc bien plus volontiers de mes faiblesses, afin que la puissance de Christ repose sur moi."],
+["Galates", 2, 20, "J’ai été crucifié avec Christ ; et si je vis, ce n’est plus moi qui vis, c’est Christ qui vit en moi ; si je vis maintenant dans la chair, je vis dans la foi au Fils de Dieu, qui m’a aimé et qui s’est livré lui-même pour moi."],
+["Galates", 6, 9, "Ne nous lassons pas de faire le bien ; car nous moissonnerons au temps convenable, si nous ne nous relâchons pas."],
+["Éphésiens", 2, 10, "Car nous sommes son ouvrage, ayant été créés en Jésus Christ pour de bonnes œuvres, que Dieu a préparées d’avance, afin que nous les pratiquions."],
+["Éphésiens", 3, 20, "Or, à celui qui peut faire, par la puissance qui agit en nous, infiniment au delà de tout ce que nous demandons ou pensons."],
+["Éphésiens", 6, 10, "Au reste, fortifiez-vous dans le Seigneur, et par sa force toute-puissante."],
+["Philippiens", 1, 6, "Je suis persuadé que celui qui a commencé en vous cette bonne œuvre la rendra parfaite pour le jour de Jésus Christ."],
+["Philippiens", 4, 6, "Ne vous inquiétez de rien ; mais en toute chose faites connaître vos besoins à Dieu par des prières et des supplications, avec des actions de grâces."],
+["Philippiens", 4, 7, "Et la paix de Dieu, qui surpasse toute intelligence, gardera vos cœurs et vos pensées en Jésus Christ."],
+["Philippiens", 4, 13, "Je puis tout par celui qui me fortifie."],
+["Philippiens", 4, 19, "Et mon Dieu pourvoira à tous vos besoins selon sa richesse, avec gloire, en Jésus Christ."],
+["Colossiens", 3, 15, "Et que la paix de Christ, à laquelle vous avez été appelés pour former un seul corps, règne dans vos cœurs. Et soyez reconnaissants."],
+["Colossiens", 3, 23, "Tout ce que vous faites, faites-le de bon cœur, comme pour le Seigneur et non pour des hommes."],
+["1 Thessaloniciens", 5, 24, "Celui qui vous a appelés est fidèle, et c’est lui qui le fera."],
+["2 Thessaloniciens", 3, 3, "Le Seigneur est fidèle, il vous affermira et vous préservera du malin."],
+["2 Timothée", 1, 7, "Car ce n’est pas un esprit de timidité que Dieu nous a donné, mais un esprit de force, d’amour et de sagesse."],
+["Hébreux", 4, 16, "Approchons-nous donc avec assurance du trône de la grâce afin d’obtenir miséricorde et de trouver grâce, pour être secourus dans nos besoins."],
+["Hébreux", 10, 23, "Retenons fermement la profession de notre espérance, car celui qui a fait la promesse est fidèle."],
+["Hébreux", 10, 35, "N’abandonnez donc pas votre assurance, à laquelle est attachée une grande rémunération."],
+["Hébreux", 11, 1, "Or la foi est une ferme assurance des choses qu’on espère, une démonstration de celles qu’on ne voit pas."],
+["Hébreux", 13, 5, "Je ne te délaisserai point, et je ne t’abandonnerai point."],
+["Hébreux", 13, 8, "Jésus Christ est le même hier, aujourd’hui, et éternellement."],
+["Jacques", 1, 5, "Si quelqu’un d’entre vous manque de sagesse, qu’il la demande à Dieu, qui donne à tous simplement et sans reproche, et elle lui sera donnée."],
+["Jacques", 1, 12, "Heureux l’homme qui supporte patiemment la tentation ; car, après avoir été éprouvé, il recevra la couronne de vie, que le Seigneur a promise à ceux qui l’aiment."],
+["Jacques", 4, 8, "Approchez-vous de Dieu, et il s’approchera de vous. Nettoyez vos mains, pécheurs ; purifiez vos cœurs, hommes irrésolus."],
+["1 Pierre", 2, 9, "Vous, au contraire, vous êtes une race élue, un sacerdoce royal, une nation sainte, un peuple acquis, afin que vous annonciez les vertus de celui qui vous a appelés des ténèbres à son admirable lumière."],
+["1 Pierre", 5, 7, "Et déchargez-vous sur lui de tous vos soucis, car lui-même prend soin de vous."],
+["1 Pierre", 5, 10, "Le Dieu de toute grâce, qui vous a appelés en Jésus Christ à sa gloire éternelle, après que vous aurez souffert un peu de temps, vous perfectionnera lui-même, vous affermira, vous fortifiera, vous rendra inébranlables."],
+["1 Jean", 4, 4, "Vous, petits enfants, vous êtes de Dieu, et vous les avez vaincus, parce que celui qui est en vous est plus grand que celui qui est dans le monde."],
+["1 Jean", 5, 4, "Parce que tout ce qui est né de Dieu triomphe du monde ; et la victoire qui triomphe du monde, c’est notre foi."],
+["1 Jean", 5, 14, "Nous avons auprès de lui cette assurance, que si nous demandons quelque chose selon sa volonté, il nous écoute."],
+["3 Jean", 1, 2, "Bien-aimé, je souhaite que tu prospères à tous égards et sois en bonne santé, comme prospère l’état de ton âme."],
+["Apocalypse", 3, 8, "Je connais tes œuvres. Voici, parce que tu as peu de puissance, et que tu as gardé ma parole, et que tu n’as pas renié mon nom, j’ai mis devant toi une porte ouverte, que personne ne peut fermer."],
+["Apocalypse", 21, 5, "Et celui qui était assis sur le trône dit : Voici, je fais toutes choses nouvelles. Et il dit : Écris ; car ces paroles sont certaines et véritables."]];
+const LINK='https://hppc2004.github.io/revival-gestion/verset.html';
+const $=i=>document.getElementById(i),YEAR=new Date().getFullYear(),KEY='rs-verset-'+YEAR;
+let mode='an',cur=null,bible=null,loading=null,busy=false,saved=[];
+try{saved=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}};
+const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return Math.floor(a[0]/4294967296*n)};
+const ref=v=>v[0]+' '+v[1]+'.'+v[2],find=r=>P.find(v=>ref(v)===r);
+const say=t=>$('msg').textContent=t;
+const who=()=>cur.y?(cur.n?cur.n+', votre verset pour '+YEAR:'Votre verset pour '+YEAR):(cur.n?cur.n+', voici votre verset':'Voici votre verset');
+const text=()=>who()+' :\n\n« '+cur.v[3]+' »\n'+ref(cur.v)+'\n\nRéveil Spirituel'+(LINK?'\nTirez aussi le vôtre : '+LINK:'');
+
+function load(){
+  if(bible)return Promise.resolve(bible);
+  return loading||=(async()=>{
+    const r=await fetch('verset-bible.json');if(!r.ok)throw 0;
+    const rd=r.body.getReader(),parts=[];let n=0;
+    for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;say('Ouverture de la Bible… '+(n/1e6).toFixed(1).replace('.',',')+' Mo')}
+    bible=JSON.parse(await new Blob(parts).text());say('');return bible;
+  })().catch(e=>{loading=null;say("La Bible n'a pas pu s'ouvrir. Vérifiez la connexion et réessayez.");throw e});
+}
+function view(anim){
+  const an=mode==='an';
+  $('tAn').setAttribute('aria-pressed',an);$('tBi').setAttribute('aria-pressed',!an);
+  $('h').textContent=an?"Votre verset de l'année "+YEAR:'Un verset dans la Bible';
+  $('draw').hidden=!!cur;$('res').hidden=!cur;$('ctx').hidden=true;$('read').textContent='Lire le passage';
+  $('fan').classList.remove('go');
+  if(!cur){
+    $('sub').textContent=an?"Prenez un instant pour prier, puis choisissez une carte. Elle porte une parole pour votre année.":'Choisissez une carte : le verset peut venir de n’importe quel livre, de la Genèse à l’Apocalypse.';
+    $('done').hidden=!an||!saved.length;
+    $('chips').replaceChildren(...saved.map(s=>{const b=document.createElement('button');b.textContent=(s.n||'Sans prénom')+' · '+s.r;b.onclick=()=>{const v=find(s.r);if(v){cur={v,n:s.n,y:true};view(true)}};return b}));
+    return;
+  }
+  const L=cur.v[3].length;
+  $('for').textContent=who();$('txt').textContent='« '+cur.v[3]+' »';$('txt').className=L>260?'l':L>130?'m':'';
+  $('ref').textContent=ref(cur.v);
+  $('wa').href='https://wa.me/?text='+encodeURIComponent(text());
+  $('again').textContent=an?'Tirer pour une autre personne':'Tirer un autre verset';
+  if(anim){const c=$('card');c.classList.remove('in');void c.offsetWidth;c.classList.add('in');c.focus({preventScroll:true});$('h').scrollIntoView({block:'start'})}
+}
+async function pick(b){
+  if(busy)return;busy=true;say('');
+  try{
+    const m=mode,n=$('name').value.trim();let v;
+    b.classList.add('pick');$('fan').classList.add('go');
+    const wait=new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion:reduce)').matches?0:480));
+    if(m==='an'){const used=new Set(saved.map(s=>s.r));let pool=P.filter(x=>!used.has(ref(x)));if(!pool.length)pool=P;v=pool[rnd(pool.length)]}
+    else{const B=await load();v=B[rnd(B.length)]}
+    await wait;
+    if(m!==mode)return;
+    if(m==='an'){saved.push({n,r:ref(v)});store()}
+    cur={v,n,y:m==='an'};view(true);
+  }catch(e){$('fan').classList.remove('go')}
+  finally{busy=false;b.classList.remove('pick')}
+}
+for(let i=-3;i<4;i++){const b=document.createElement('button');b.style.setProperty('--i',i);b.setAttribute('aria-label','Carte '+(i+4));b.innerHTML='<span class="back"><img src="icons/logo-rs.png" alt=""></span>';b.onclick=()=>pick(b);$('fan').append(b)}
+function tab(m){if(busy||m===mode&&!cur)return;mode=m;cur=null;say('');view();if(m==='bi')load().catch(()=>{})}
+$('tAn').onclick=()=>tab('an');$('tBi').onclick=()=>tab('bi');
+$('again').onclick=()=>{if(mode==='an')$('name').value='';cur=null;say('');view();$('h').scrollIntoView({block:'start'})};
+$('read').onclick=async()=>{
+  if(!$('ctx').hidden){$('ctx').hidden=true;$('read').textContent='Lire le passage';return}
+  const v=cur.v;let B;try{B=await load()}catch(e){return}
+  if(!cur||cur.v!==v)return;
+  $('ctx').replaceChildren(...B.filter(x=>x[0]===v[0]&&x[1]===v[1]&&Math.abs(x[2]-v[2])<4).map(x=>{const p=document.createElement('p'),b=document.createElement('b');b.textContent=x[2]+' ';p.append(b,x[3]);if(x[2]===v[2])p.className='me';return p}));
+  $('ctx').hidden=false;$('read').textContent='Masquer le passage';
+};
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(text());say('Texte copié.')}
+  catch(e){const s=getSelection(),r=document.createRange();r.setStart($('txt'),0);r.setEndAfter($('ref'));s.removeAllRanges();s.addRange(r);say('Copie refusée par le navigateur : le verset est sélectionné, copiez-le à la main.')}
+};
+$('img').onclick=async()=>{
+  const W=1080,H=1350,c=document.createElement('canvas'),x=c.getContext('2d');c.width=W;c.height=H;
+  const logo=document.querySelector('header img');
+  try{await Promise.all([logo.decode(),document.fonts.load('600 40px Sora'),document.fonts.load('700 40px Manrope')])}catch(e){}
+  const g=x.createRadialGradient(W/2,600,50,W/2,600,900);g.addColorStop(0,'#c5301f');g.addColorStop(1,'#8a1c12');x.fillStyle=g;x.fillRect(0,0,W,H);
+  const box=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
+  x.fillStyle='#fffaf3';x.strokeStyle='#d99a2b';box(60,60,960,1230,40);x.fill();x.lineWidth=6;x.stroke();box(80,80,920,1190,28);x.lineWidth=2;x.stroke();
+  x.drawImage(logo,W/2-94,112,188,240);
+  x.textAlign='center';x.fillStyle='#8a1c12';
+  let fs=36;do{x.font='700 '+fs+'px Manrope,sans-serif';fs-=2}while(x.measureText(who()).width>840&&fs>18);
+  x.fillText(who(),W/2,420);
+  const wrap=s=>{x.font='600 '+s+'px Sora,sans-serif';const out=[];let l='';for(const w of ('« '+cur.v[3]+' »').replace(/ ([;:?!»])/g,'\u00a0$1').replace('« ','«\u00a0').split(' ')){const t=l?l+' '+w:w;if(x.measureText(t).width>800&&l){out.push(l);l=w}else l=t}out.push(l);return out};
+  let s=60,L=wrap(s);while(L.length*s*1.38>590&&s>18)L=wrap(s-=2);
+  const lh=s*1.38;let y=790-L.length*lh/2+s*.85;x.fillStyle='#2a0f0a';for(const l of L){x.fillText(l,W/2,y);y+=lh}
+  x.fillStyle='#b3261e';x.font='700 44px Sora,sans-serif';x.fillText(ref(cur.v),W/2,1165);
+  x.fillStyle='#8a1c12';x.font='700 30px Manrope,sans-serif';x.fillText('Réveil Spirituel',W/2,1225);
+  $('pic').src=c.toDataURL('image/png');$('dlg').showModal();
+};
+$('close').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+const hot=window.claude?.hot;
+function start(d){
+  if(d?.mode){mode=d.mode;cur=d.cur||null;$('name').value=d.name||''}
+  else if(saved.length){const s=saved[saved.length-1],v=find(s.r);if(v)cur={v,n:s.n,y:true}}
+  view();
+}
+hot?.snapshot?.(()=>({mode,cur,name:$('name').value}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
