@@ -85,7 +85,7 @@ window.Cine = (() => {
   /* ouverture de l'application : une fois par session, un toucher la passe */
   function ouverture() {
     if (pause) return; try { if (sessionStorage.getItem('rg_intro')) return; sessionStorage.setItem('rg_intro', '1'); } catch { return; }
-    const v = mk('div', 'cine-intro', `<div class="plans">${['louange', 'priere', 'celebration'].map((n, k) => `<img src="${src(n, 's')}" alt="" style="--n:${k};object-position:${PHOTOS.find(p => p[0] === n)[2]}">`).join('')}</div><div class="titre"><span class="halo"></span><img src="icons/logo.png" alt=""><b>Réveil Spirituel</b></div>`);
+    const v = mk('div', 'cine-intro', `<div class="plans">${['louange', 'priere', 'celebration'].map((n, k) => `<img src="${src(n, 's')}" alt="" style="--n:${k};object-position:${PHOTOS.find(p => p[0] === n)[2]}">`).join('')}</div><div class="titre"><span class="halo"></span><img src="icons/logo.png" alt=""><b>Reveil Spirituel</b></div>`);
     v.setAttribute('aria-hidden', 'true'); document.body.append(v); braises(v, 18);
     const fin = () => { if (v.classList.contains('sort')) return; v.classList.add('sort'); setTimeout(() => v.remove(), 750); };
     v.addEventListener('click', fin); setTimeout(fin, 3300);

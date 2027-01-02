@@ -39,7 +39,7 @@ const ICON = {
 
 /* ---------- état ---------- */
 const S = {
-  session: null, me: null, settings: { eglise: 'Réveil spirituel', indic: '225', jours: 7, seuil_absences: 3, salut: '', anniv: '', msg_evang: '', cle_formulaire: '' },
+  session: null, me: null, settings: { eglise: 'Reveil spirituel', indic: '225', jours: 7, seuil_absences: 3, salut: '', anniv: '', msg_evang: '', cle_formulaire: '' },
   membres: [], evangelisation: [], eFilter: 'tous', curEv: null, editingEv: null, progImg: null, profiles: [], finances: [], fiFilter: 'tous', fiMois: null, curFin: null, editingFin: null, fiType: 'entree', cellules: [], programmes: [], envois: [], cultes: [], presences: [],
   loaded: false, filter: 'tous', sFilter: 'tous', curMember: null, curProg: null, curCell: null,
   editingId: null, editingProg: null, editingCell: null, confirmFn: null, cultDate: today(), afterContact: null,
@@ -165,7 +165,7 @@ function bars(el, entries, empty) {
 }
 
 function renderHeader() {
-  $('hSub').textContent = S.settings.eglise || 'Réveil spirituel';
+  $('hSub').textContent = S.settings.eglise || 'Reveil spirituel';
   $('menuUser').textContent = S.me ? `Connecté : ${S.me.nom || ''}${isAdmin() ? ' · administrateur' : isTres() ? ' · trésorerie' : ''}` : '';
   $('mFin').hidden = !voitFinances();
 }
@@ -193,7 +193,7 @@ function renderHome() {
   $('homeAlerts').innerHTML = html;
 
   const up = S.programmes.filter(p => p.date >= today()).sort((a, b) => (a.date + (a.heure || '')).localeCompare(b.date + (b.heure || '')))[0];
-  const h = new Date().getHours(); $('bBonjour').textContent = (h < 18 ? 'Bonjour ' : 'Bonsoir ') + prenom(S.me?.nom); $('bInfo').textContent = S.settings.eglise || 'Réveil spirituel';
+  const h = new Date().getHours(); $('bBonjour').textContent = (h < 18 ? 'Bonjour ' : 'Bonsoir ') + prenom(S.me?.nom); $('bInfo').textContent = S.settings.eglise || 'Reveil spirituel';
   $('bProg').hidden = !up;
   if (up) { const j = Math.round((parseDay(up.date) - parseDay(today())) / 864e5); $('bProg').textContent = (j === 0 ? "Aujourd'hui" : j === 1 ? 'Demain' : 'Dans ' + j + ' jours') + ' : ' + up.titre; }
   $('nextProg').innerHTML = up ? `<section class="card next">${up.image_url ? `<img class="affiche" src="${esc(up.image_url)}" alt="Affiche" loading="lazy">` : ''}<div class="meta">Prochain programme · ${esc(fmtLong(up.date))}${up.heure ? ' à ' + esc(String(up.heure).slice(0, 5).replace(':', 'h')) : ''}</div><h3>${esc(up.titre)}</h3><div class="meta">${esc(up.lieu || '')}</div><div class="row-btns" style="margin-top:12px"><button class="btn fire sm" data-diff="${esc(up.id)}">Lancer la diffusion · ${sentCount(up)}/${targets(up).length}</button></div></section>`

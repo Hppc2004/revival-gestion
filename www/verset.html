@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>Verset de l'année</title>
-<meta name="claude:search" content="Tirage de versets bibliques du ministère Réveil Spirituel. On choisit une carte dans un éventail pour recevoir son verset de l'année, ou un verset au hasard dans toute la Bible (Louis Segond 1910), puis on le partage en texte ou en image. Fond rouge, cartes à bordure dorée, logo RS couronné. Autres noms : carte de promesse, tirage de versets.">
+<meta name="claude:search" content="Tirage de versets bibliques du ministère Reveil Spirituel. On choisit une carte dans un éventail pour recevoir son verset de l'année, ou un verset au hasard dans toute la Bible (Louis Segond 1910), puis on le partage en texte ou en image. Fond rouge, cartes à bordure dorée, logo RS couronné. Autres noms : carte de promesse, tirage de versets.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#8a1c12">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta property="og:title" content="Votre verset de l'année · Réveil Spirituel">
+<meta property="og:title" content="Votre verset de l'année · Reveil Spirituel">
 <meta property="og:description" content="Choisissez une carte et recevez votre verset.">
 <meta property="og:image" content="https://hppc2004.github.io/revival-gestion/icons/icon-512.png">
 <meta property="og:url" content="https://hppc2004.github.io/revival-gestion/verset.html">
@@ -92,7 +92,7 @@ article.in #for{animation:monte .6s .7s both}article.in blockquote{animation:mon
 </head>
 <body>
 <div id="decor"><div class="voile"></div></div>
-<header><img src="icons/logo-rs.png" alt="Logo Réveil Spirituel"><p>Réveil Spirituel</p><h1 id="h">Votre verset de l'année</h1></header>
+<header><img src="icons/logo-rs.png" alt="Logo Reveil Spirituel"><p>Reveil Spirituel</p><h1 id="h">Votre verset de l'année</h1></header>
 <nav aria-label="Type de tirage"><button id="tAn" aria-pressed="true">Verset de l'année</button><button id="tBi" aria-pressed="false">Toute la Bible</button></nav>
 <main>
 <div id="draw" style="width:100%">
@@ -304,7 +304,7 @@ const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return Math.f
 const ref=v=>v[0]+' '+v[1]+'.'+v[2],find=r=>P.find(v=>ref(v)===r);
 const say=t=>$('msg').textContent=t;
 const who=()=>cur.y?(cur.n?cur.n+', votre verset pour '+YEAR:'Votre verset pour '+YEAR):(cur.n?cur.n+', voici votre verset':'Voici votre verset');
-const text=()=>who()+' :\n\n« '+cur.v[3]+' »\n'+ref(cur.v)+'\n\nRéveil Spirituel'+(LINK?'\nTirez aussi le vôtre : '+LINK:'');
+const text=()=>who()+' :\n\n« '+cur.v[3]+' »\n'+ref(cur.v)+'\n\nReveil Spirituel'+(LINK?'\nTirez aussi le vôtre : '+LINK:'');
 
 function load(){
   if(bible)return Promise.resolve(bible);
@@ -384,7 +384,7 @@ $('img').onclick=async()=>{
   let s=60,L=wrap(s);while(L.length*s*1.38>590&&s>18)L=wrap(s-=2);
   const lh=s*1.38;let y=790-L.length*lh/2+s*.85;x.fillStyle='#2a0f0a';for(const l of L){x.fillText(l,W/2,y);y+=lh}
   x.fillStyle='#b3261e';x.font='700 44px Sora,sans-serif';x.fillText(ref(cur.v),W/2,1165);
-  x.fillStyle='#8a1c12';x.font='700 30px Manrope,sans-serif';x.fillText('Réveil Spirituel',W/2,1225);
+  x.fillStyle='#8a1c12';x.font='700 30px Manrope,sans-serif';x.fillText('Reveil Spirituel',W/2,1225);
   $('pic').src=c.toDataURL('image/png');$('dlg').showModal();
 };
 $('close').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
