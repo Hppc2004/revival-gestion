@@ -120,9 +120,22 @@ function route() {
   document.querySelectorAll('nav.tabs a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
   $('fab').hidden = !['accueil', 'membres', 'suivi', 'evangelisation'].includes(v);
   if (v === 'formulaire') renderForm();
+  entrer(v);
   window.scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
+/* joue l'animation d'entrée d'un onglet, une seule fois */
+function entrer(v) {
+  const el = $('v-' + v); el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter');
+  clearTimeout(entrer.t); entrer.t = setTimeout(() => document.querySelectorAll('.view.enter').forEach(x => x.classList.remove('enter')), 1300);
+}
+/* chiffre qui défile jusqu'à sa valeur, seulement quand elle change */
+function compte(id, n, suf = '') {
+  const el = $(id); if (el._n === n) return; const de = el._n || 0; el._n = n; cancelAnimationFrame(el._r);
+  if (Cine.calme || !S.loaded || document.hidden) { el.textContent = n + suf; return; }
+  const t0 = performance.now(); const pas = t => { const p = Math.min(1, Math.max(0, (t - t0) / 1100)); el.textContent = Math.round(de + (n - de) * (1 - Math.pow(1 - p, 3))) + suf; if (p < 1) el._r = requestAnimationFrame(pas); };
+  el._r = requestAnimationFrame(pas);
+}
 
 /* ---------- feuilles ---------- */
 const open = id => { $(id).classList.add('on'); document.body.style.overflow = 'hidden'; };
@@ -159,10 +172,10 @@ function renderHeader() {
 
 function renderHome() {
   const ms = S.membres, n = ms.length;
-  $('sTotal').textContent = n;
-  $('sNew').textContent = ms.filter(m => daysSince(m.cree_le) <= 30).length;
-  $('sBapt').textContent = n ? Math.round(ms.filter(m => m.baptise).length / n * 100) + ' %' : '–';
-  const rel = ms.filter(needsFollow).length; $('sRel').textContent = rel;
+  compte('sTotal', n);
+  compte('sNew', ms.filter(m => daysSince(m.cree_le) <= 30).length);
+  if (n) compte('sBapt', Math.round(ms.filter(m => m.baptise).length / n * 100), ' %'); else { $('sBapt').textContent = '–'; $('sBapt')._n = null; }
+  const rel = ms.filter(needsFollow).length; compte('sRel', rel);
   $('dotSuivi').hidden = !rel; $('dotSuivi').textContent = rel > 99 ? '99+' : rel;
 
   let html = '';
@@ -180,6 +193,9 @@ function renderHome() {
   $('homeAlerts').innerHTML = html;
 
   const up = S.programmes.filter(p => p.date >= today()).sort((a, b) => (a.date + (a.heure || '')).localeCompare(b.date + (b.heure || '')))[0];
+  const h = new Date().getHours(); $('bBonjour').textContent = (h < 18 ? 'Bonjour ' : 'Bonsoir ') + prenom(S.me?.nom); $('bInfo').textContent = S.settings.eglise || 'Réveil spirituel';
+  $('bProg').hidden = !up;
+  if (up) { const j = Math.round((parseDay(up.date) - parseDay(today())) / 864e5); $('bProg').textContent = (j === 0 ? "Aujourd'hui" : j === 1 ? 'Demain' : 'Dans ' + j + ' jours') + ' : ' + up.titre; }
   $('nextProg').innerHTML = up ? `<section class="card next">${up.image_url ? `<img class="affiche" src="${esc(up.image_url)}" alt="Affiche" loading="lazy">` : ''}<div class="meta">Prochain programme · ${esc(fmtLong(up.date))}${up.heure ? ' à ' + esc(String(up.heure).slice(0, 5).replace(':', 'h')) : ''}</div><h3>${esc(up.titre)}</h3><div class="meta">${esc(up.lieu || '')}</div><div class="row-btns" style="margin-top:12px"><button class="btn fire sm" data-diff="${esc(up.id)}">Lancer la diffusion · ${sentCount(up)}/${targets(up).length}</button></div></section>`
     : `<section class="card"><h2>Aucun programme à venir</h2><p class="note" style="margin-bottom:10px">Créez un programme pour prévenir tous les membres par WhatsApp.</p><a class="btn sm" href="#programmes">Créer un programme</a></section>`;
 
@@ -996,6 +1012,13 @@ $('fiExport').addEventListener('click', () => {
   saveCsv('tresorerie-' + (S.fiMois || 'complet') + '.csv', [head, ...rows]);
 });
 
+/* ---------- photos du ministère ---------- */
+Cine.ouverture();
+const decor = $('authDecor'); Cine.roll(decor, { taille: 'l', dur: 6000 }); Cine.braises(decor); Cine.boutonPause(decor);
+const bandeau = Cine.roll($('bandeau'), { start: 1, change: p => { const l = $('bLeg'); l.textContent = p[1]; l.classList.remove('joue'); void l.offsetWidth; l.classList.add('joue'); } });
+Cine.boutonPause($('bandeau')); Cine.pellicule($('pellicule'));
+$('bVoir').addEventListener('click', () => Cine.visionneuse(Math.max(0, bandeau.index())));
+
 /* ---------- authentification ---------- */
 function showAuth(panel, msg) {
   $('appScreen').hidden = true; $('authScreen').hidden = false; document.body.classList.remove('app');
@@ -1036,6 +1059,7 @@ async function enter(session) {
   route(); renderAll();
   if (!started) { started = true; }
   await loadAll(); subscribe();
+  const vue = document.querySelector('.view.on'); if (vue) entrer(vue.id.slice(2));
 }
 sb.auth.onAuthStateChange((ev, session) => {
   if (ev === 'SIGNED_OUT' || !session) { S.session = null; S.me = null; S.loaded = false; S.finances = []; if (channel) { sb.removeChannel(channel); channel = null; } showLoginOrBoot(); return; }

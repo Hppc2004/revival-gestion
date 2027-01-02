@@ -1,0 +1,92 @@
+/* Cinématique : seules les propriétés transform et opacity sont animées (fluide sur les petits téléphones) */
+.cine-fond{position:absolute;inset:0;overflow:hidden;background:#3a0b07}
+.cine-fond img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease;animation:kb0 var(--d,9s) linear both;will-change:transform,opacity}
+.cine-fond img.on{opacity:1}
+.cine-fond img.kb1{animation-name:kb1}.cine-fond img.kb2{animation-name:kb2}.cine-fond img.kb3{animation-name:kb3}
+@keyframes kb0{from{transform:scale(1.02)}to{transform:scale(1.16) translate(-1.5%,-1.5%)}}
+@keyframes kb1{from{transform:scale(1.17) translate(2%,1%)}to{transform:scale(1.03)}}
+@keyframes kb2{from{transform:scale(1.1) translate(-3%,0)}to{transform:scale(1.13) translate(3%,-1%)}}
+@keyframes kb3{from{transform:scale(1.04) translate(0,1%)}to{transform:scale(1.18) translate(1.5%,-2%)}}
+.fige .cine-fond img,.fige .bande,.cine-stop .bande,.cine-stop .braises i{animation-play-state:paused!important}
+.cine-pause{position:absolute;right:10px;top:10px;z-index:3;width:44px;height:44px;border:0;border-radius:50%;background:rgba(40,5,0,.5);color:#fff;display:grid;place-items:center;padding:0}
+.cine-pause svg{width:20px;height:20px}
+.braises{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.braises i{position:absolute;bottom:-12px;width:var(--s);height:var(--s);border-radius:50%;background:#ffc45c;box-shadow:0 0 8px 2px rgba(255,120,40,.7);opacity:0;animation:braise var(--t) linear var(--r) infinite}
+@keyframes braise{0%{transform:none;opacity:0}12%{opacity:.95}70%{opacity:.5}100%{transform:translate(var(--x),-88vh);opacity:0}}
+
+/* connexion et formulaire d'accueil */
+.auth.cine{position:relative;isolation:isolate}
+.auth.cine>.decor{position:fixed;inset:0;z-index:-1}
+.auth.cine>.decor .voile{position:absolute;inset:0;background:linear-gradient(180deg,rgba(60,8,3,.3) 0,rgba(90,16,8,.28) 30%,rgba(110,20,12,.82) 68%,#6b130b 100%)}
+.auth.cine .logo{animation:logo 1.4s cubic-bezier(.2,.8,.3,1) both}
+.auth.cine h1,.auth.cine .sub{text-shadow:0 2px 14px rgba(50,5,0,.8)}
+.auth.cine h1{animation:monte .8s .35s both}.auth.cine .sub{animation:monte .8s .5s both;opacity:1}
+.auth.cine .panel{animation:monte .8s .65s both;box-shadow:0 20px 50px rgba(40,4,0,.45)}
+#authScreen.cine{align-items:end}
+@media(min-width:900px){#authScreen.cine{align-items:center;justify-items:end;padding-right:9vw}#authScreen.cine>.decor .voile{background:linear-gradient(90deg,rgba(60,8,3,.1) 0,rgba(90,16,8,.4) 45%,#6b130b 100%)}}
+@keyframes logo{from{opacity:0;transform:scale(.6)}60%{opacity:1;transform:scale(1.07)}to{transform:none}}
+@keyframes monte{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+/* bandeau de l'accueil */
+.bandeau{position:relative;overflow:hidden;border-radius:20px;height:clamp(230px,56vw,380px);margin-bottom:14px;color:#fff;isolation:isolate}
+.bandeau .voile{position:absolute;inset:0;background:linear-gradient(180deg,rgba(60,8,3,.12) 25%,rgba(107,19,11,.9) 100%);border:0;width:100%;padding:0}
+.bandeau .txt{position:absolute;left:18px;right:18px;bottom:16px;pointer-events:none;text-shadow:0 1px 10px rgba(50,5,0,.8)}
+.bandeau .txt h2{font-size:clamp(24px,6vw,38px)}
+.bandeau .txt p{margin:4px 0 0;font-weight:700}
+.bandeau .txt a{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding:0 16px;border-radius:999px;background:#ffd777;color:#5a0f08;font-weight:700;text-decoration:none;pointer-events:auto;text-shadow:none;max-width:100%}
+.bandeau .leg{position:absolute;left:18px;top:20px;margin:0;font-weight:700;font-size:14px;color:#ffe3a3;text-shadow:0 1px 8px #3a0b07;pointer-events:none}
+.leg.joue{animation:legende .9s both}
+@keyframes legende{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+
+/* pellicule */
+.pellicule{overflow:hidden;background:#1c0806;border-radius:14px;padding:16px 0;position:relative;margin-bottom:14px}
+.pellicule::before,.pellicule::after{content:"";position:absolute;left:0;right:0;height:7px;background:repeating-linear-gradient(90deg,#f3e3cf 0 9px,transparent 9px 20px);opacity:.75}
+.pellicule::before{top:5px}.pellicule::after{bottom:5px}
+.bande{display:flex;width:max-content;animation:bande 80s linear infinite}
+.bande button{border:0;padding:0;margin:0 0 0 6px;background:none;flex:none;border-radius:4px;overflow:hidden}
+.bande img{display:block;height:120px;width:170px;object-fit:cover;object-position:50% 30%}
+.bande:hover,.bande:focus-within{animation-play-state:paused}
+@keyframes bande{to{transform:translateX(-50%)}}
+
+/* visionneuse */
+.cine-plein{position:fixed;inset:0;z-index:60;background:#140403;color:#fff;animation:fondu .35s both}
+.cine-plein .voile{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,4,3,.3),transparent 25% 65%,rgba(60,8,3,.8));pointer-events:none}
+.cine-plein .leg{position:absolute;left:24px;right:24px;bottom:calc(36px + env(safe-area-inset-bottom));margin:0;font:700 clamp(30px,8vw,56px)/1.1 Sora,sans-serif;text-shadow:0 2px 20px #3a0b07;pointer-events:none}
+.cine-plein .prec,.cine-plein .suiv{position:absolute;top:0;bottom:0;width:50%;background:none;border:0}.cine-plein .prec{left:0}.cine-plein .suiv{right:0}
+.cine-plein :focus-visible{outline-offset:-6px}
+.cine-plein .ferme{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));width:48px;height:48px;border-radius:50%;border:0;background:rgba(40,5,0,.6);color:#fff;font-size:26px;line-height:1}
+@keyframes fondu{from{opacity:0}}
+
+/* ouverture */
+.cine-intro{position:fixed;inset:0;z-index:80;background:#2a0704;overflow:hidden;transition:opacity .7s,transform .7s}
+.cine-intro.sort{opacity:0;transform:scale(1.08);pointer-events:none}
+.cine-intro::before,.cine-intro::after{content:"";position:absolute;left:0;right:0;height:13vh;background:#0c0201;z-index:2;animation:barre 3.3s both}
+.cine-intro::before{top:0}.cine-intro::after{bottom:0;--sens:1}
+@keyframes barre{0%,82%{transform:none}100%{transform:translateY(calc((var(--sens,-1))*100%))}}
+.plans img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:plan 1.15s calc(var(--n)*.62s) both}
+.plans::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(138,28,18,.35),rgba(42,7,4,.88))}
+@keyframes plan{0%{opacity:0;transform:scale(1.25)}25%,70%{opacity:1}100%{opacity:0;transform:scale(1.05)}}
+.cine-intro .titre{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;z-index:3;color:#fff}
+.cine-intro .titre img{width:150px;height:150px;object-fit:contain;animation:logo 1.1s 1.35s both;position:relative}
+.cine-intro .titre b{font:700 30px Sora,sans-serif;animation:monte .7s 1.8s both;position:relative}
+.halo{position:absolute;left:50%;top:50%;width:520px;height:520px;margin:-290px 0 0 -260px;background:radial-gradient(circle,rgba(255,200,100,.75),rgba(255,106,43,.28) 35%,transparent 66%);animation:halo 1.9s 1.2s both}
+@keyframes halo{from{opacity:0;transform:scale(.2)}45%{opacity:1;transform:scale(1.15)}to{opacity:.55;transform:scale(1)}}
+
+/* vie de l'application : joué à l'ouverture d'un onglet, pas à chaque mise à jour des données */
+.view.enter{animation:vue .38s cubic-bezier(.2,.8,.3,1) both}
+@keyframes vue{from{opacity:0;transform:translateY(14px)}}
+.view.enter .fill,.view.enter .meter i,.view.enter .fi-evo i{transform-origin:left;animation:pousse .9s .12s cubic-bezier(.2,.8,.3,1) both}
+@keyframes pousse{from{transform:scaleX(0)}}
+#v-accueil.enter .stat,#v-evangelisation.enter .stat,#v-accueil.enter section.card,#v-membres.enter .person:nth-child(-n+9),#v-suivi.enter .person:nth-child(-n+9),#v-programmes.enter .prog:nth-child(-n+6),#v-cellules.enter .prog:nth-child(-n+6),#v-equipe.enter .person:nth-child(-n+9){animation:monte .5s calc(var(--i,0)*55ms) both}
+.enter :nth-child(2){--i:1}.enter :nth-child(3){--i:2}.enter :nth-child(4){--i:3}.enter :nth-child(5){--i:4}.enter :nth-child(6){--i:5}.enter :nth-child(7){--i:6}.enter :nth-child(n+8){--i:7}
+.btn,.act,.fab,.chip,.stat,.person,.prog{transition:transform .15s}
+.btn:active,.act:active,.fab:active,.chip:active,.prog:active{transform:scale(.96)}
+nav.tabs a svg{transition:transform .3s cubic-bezier(.3,1.7,.5,1)}nav.tabs a.on svg{transform:translateY(-2px) scale(1.14)}
+.fab{animation:logo .6s .3s both}
+@media(prefers-reduced-motion:reduce){.cine-fond img,.bande,.view.enter,.view.enter *,.auth.cine *,.fab,.leg.joue,.cine-plein{animation:none!important}.pellicule{overflow-x:auto}.btn,.act,.fab,.chip,nav.tabs a svg{transition:none}}
+@media print{.decor,.bandeau,.pellicule,.cine-intro{display:none!important}}
+/* téléphone : la photo occupe le haut, les visages restent au-dessus du logo */
+@media(max-width:899px){
+#authScreen.cine>.decor{background:#6b130b}#authScreen.cine .cine-fond{bottom:40%}
+#authScreen.cine>.decor .voile{background:linear-gradient(180deg,rgba(60,8,3,.15) 0,rgba(90,16,8,.1) 25%,rgba(107,19,11,.72) 46%,#6b130b 60%)}
+#authScreen.cine .logo{width:72px;height:72px;margin-bottom:2px}#authScreen.cine h1{font-size:28px}#authScreen.cine .sub{margin:2px 0 14px}}
