@@ -156,3 +156,18 @@ section.card.next .affiche{background:rgba(255,255,255,.12)}
 .tag.conv{background:var(--warnbg);color:var(--fireInk)}
 .chk{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;margin:0 0 12px}
 .chk input{width:22px;height:22px;margin:0}
+
+/* trésorerie */
+.in{color:var(--ok)}.out{color:var(--bad)}
+.fi-add{margin-bottom:12px}.fi-add .btn{flex:1;min-height:52px;color:#fff}.fi-add .fi-in{background:#1f7a4d}.fi-add .fi-out{background:#b3261e}
+section.card.fi-solde{background:var(--brand);color:#fff;border:0}
+.fi-solde span,.fi-solde small{display:block;opacity:.9}.fi-solde b{display:block;font:700 34px/1.2 Sora,sans-serif;color:#fff}
+.fi3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.fi3 .stat{padding:12px 10px}.fi3 .stat b{font-size:clamp(14px,4vw,24px);white-space:nowrap}
+.fi-bars .row{grid-template-columns:minmax(0,1fr) auto}.fi-bars .track{grid-column:1/-1;grid-row:2}.fi-bars.in,.fi-bars.out{color:inherit}
+.fi-bars.in .fill{background:var(--ok)}.fi-bars.out .fill{background:var(--bad)}
+.fi-evo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:center;font-size:13px;margin-bottom:12px}.fi-evo b{grid-column:1/-1}
+.fi-evo div{background:var(--chip);border-radius:5px;height:10px;overflow:hidden}.fi-evo i{display:block;height:100%;background:currentColor}.fi-evo span{min-width:7.5em;text-align:end}
+.fi-op .who{display:block}.fi-op .amt{white-space:nowrap}.fi-op.annule{opacity:.65}.fi-op.annule .amt{text-decoration:line-through}
+.fi-home{display:flex;flex-wrap:wrap;gap:10px 24px;margin-bottom:12px}.fi-home span{display:block;font-size:13px;color:var(--mute)}.fi-home b{font:700 19px Sora,sans-serif;white-space:nowrap}
+label.f input.fi-montant{font:700 28px Sora,sans-serif;text-align:center}

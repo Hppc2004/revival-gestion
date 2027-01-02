@@ -157,6 +157,28 @@
     <div class="list" id="team"></div>
   </div>
 
+  <div class="view" id="v-finances">
+    <div class="sectionhead"><h2>Trésorerie</h2><button class="btn sm alt" id="fiExport">Exporter (Excel)</button></div>
+    <p class="banner" id="fiRO" hidden>Consultation seule : les opérations sont saisies par le compte Trésorerie.</p>
+    <div class="row-btns fi-add" id="fiAdd" hidden><button class="btn fi-in" data-finew="entree">+ Entrée</button><button class="btn fi-out" data-finew="depense">− Dépense</button></div>
+    <section class="card fi-solde"><span>Solde actuel</span><b id="fiSolde">–</b><small id="fiSoldeD"></small></section>
+    <div class="search"><select id="fiMois" aria-label="Période"></select></div>
+    <div class="fi3">
+      <div class="stat"><b class="in" id="fiIn">–</b><span>entrées</span></div>
+      <div class="stat"><b class="out" id="fiOut">–</b><span>dépenses</span></div>
+      <div class="stat"><b id="fiRes">–</b><span>différence</span></div>
+    </div>
+    <div class="grid2">
+      <section class="card"><h2>Entrées par catégorie</h2><div class="bars fi-bars in" id="fiBarsIn"></div></section>
+      <section class="card"><h2>Dépenses par catégorie</h2><div class="bars fi-bars out" id="fiBarsOut"></div></section>
+    </div>
+    <section class="card" style="margin-top:14px"><h2>Six derniers mois</h2><div id="fiEvo"></div></section>
+    <div class="search"><input id="fiq" type="search" placeholder="Rechercher motif, personne, catégorie…" aria-label="Rechercher"></div>
+    <div class="chips" id="fiChips"></div>
+    <p class="note" id="fiCount" style="margin:0 0 8px"></p>
+    <div class="list" id="fiList"></div>
+  </div>
+
   <div class="view" id="v-formulaire">
     <div class="sectionhead"><h2>Formulaire d'accueil</h2></div>
     <section class="card">
@@ -186,6 +208,7 @@
   <h2><span id="menuT">Menu</span><button class="close" data-close aria-label="Fermer">×</button></h2>
   <p class="note" id="menuUser" style="margin:-8px 0 12px"></p>
   <div class="menu">
+    <a href="#finances" data-close id="mFin" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="3"/><path d="M6 12.5h.01M18 12.5h.01"/></svg>Trésorerie</a>
     <a href="#cellules" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><circle cx="12" cy="14" r="2"/></svg>Cellules de maison</a>
     <a href="#equipe" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Équipe et comptes</a>
     <a href="#formulaire" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v7h-3"/></svg>Formulaire d'accueil (QR code)</a>
@@ -335,7 +358,7 @@
     <label class="f">Nom<input id="uNom" required autocomplete="off"></label>
     <label class="f">Téléphone (identifiant de connexion)<input id="uTel" type="tel" inputmode="tel" required autocomplete="off"></label>
     <label class="f">Mot de passe provisoire<input id="uPwd" required minlength="6" autocomplete="off"><span class="hint">Communiquez-le à la personne ; elle pourra le changer dans le menu.</span></label>
-    <label class="f">Rôle<select id="uRole"><option value="membre">Membre de l'équipe</option><option value="admin">Administrateur</option></select></label>
+    <label class="f">Rôle<select id="uRole"><option value="membre">Membre de l'équipe</option><option value="tresorier">Trésorerie</option><option value="admin">Administrateur</option></select><span class="hint">Trésorerie : saisit les entrées et les dépenses. Administrateur : voit tout, finances comprises.</span></label>
     <p class="err" id="uErr"></p>
     <div class="row-btns"><button class="btn" type="submit" id="uBtn">Créer le compte</button><button class="btn alt" type="button" data-close>Annuler</button></div>
   </form>
@@ -344,7 +367,8 @@
 <div class="sheet-bg" id="shUserManage"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="umName">
   <h2><span id="umName"></span><button class="close" data-close aria-label="Fermer">×</button></h2>
   <p class="note" id="umInfo" style="margin:-8px 0 14px"></p>
-  <div class="menu"><button id="umRole"></button><button id="umPwd">Donner un nouveau mot de passe</button><button id="umDel" style="color:var(--bad)">Supprimer le compte</button></div>
+  <div class="menu"><button id="umOk" hidden>Valider l'accès de ce compte</button>
+    <label class="f" style="margin:4px 0 8px">Rôle<select id="umRole"><option value="membre">Membre de l'équipe</option><option value="tresorier">Trésorerie</option><option value="admin">Administrateur</option></select></label><button id="umPwd">Donner un nouveau mot de passe</button><button id="umDel" style="color:var(--bad)">Supprimer le compte</button></div>
 </div></div>
 
 <div class="sheet-bg" id="shEv"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="evTitle">
@@ -393,6 +417,32 @@
   </form>
   <div class="row-btns" style="margin-top:16px"><button class="btn alt sm" id="evdEdit">Modifier</button><button class="btn danger sm" id="evdDel">Supprimer</button></div>
   <p class="note" id="evdBy"></p>
+</div></div>
+
+<div class="sheet-bg" id="shFin"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fiTitle">
+  <h2><span id="fiTitle">Nouvelle entrée</span><button class="close" data-close aria-label="Fermer">×</button></h2>
+  <form id="fFin">
+    <label class="f">Montant (FCFA)<input id="fiMontant" class="fi-montant" inputmode="numeric" required autocomplete="off" placeholder="0"></label>
+    <div class="two">
+      <label class="f">Catégorie<select id="fiCat" required></select></label>
+      <label class="f">Date<input id="fiDate" type="date" required></label>
+    </div>
+    <label class="f" id="fiAutreW" hidden>Nom de la catégorie<input id="fiAutre" maxlength="80" autocomplete="off"></label>
+    <label class="f">Moyen de paiement<select id="fiMode"><option value="especes">Espèces</option><option value="mobile">Mobile Money</option><option value="virement">Virement</option><option value="cheque">Chèque</option></select></label>
+    <label class="f"><span id="fiTiersL">Reçu de</span> (facultatif)<input id="fiTiers" maxlength="120" autocomplete="off"></label>
+    <label class="f">Motif ou précision<textarea id="fiLib" maxlength="300" style="min-height:70px"></textarea></label>
+    <div class="row-btns"><button class="btn" type="submit" id="fiSave">Enregistrer</button><button class="btn alt" type="button" data-close>Annuler</button></div>
+  </form>
+</div></div>
+
+<div class="sheet-bg" id="shFinD"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fidT">
+  <h2><span id="fidT"></span><button class="close" data-close aria-label="Fermer">×</button></h2>
+  <dl class="dl" id="fidInfo"></dl>
+  <div id="fidHistW"><h3 style="font-size:16px;margin:16px 0 6px">Corrections</h3><ul class="hist" id="fidHist"></ul></div>
+  <div id="fidActs">
+    <div class="row-btns" style="margin-top:16px"><button class="btn alt sm" id="fidEdit">Modifier</button><button class="btn danger sm" id="fidCancel">Annuler cette opération</button></div>
+    <form id="fFinX" hidden style="margin-top:14px"><label class="f">Pourquoi l'annuler ?<input id="fixMotif" required maxlength="300" autocomplete="off"></label><p class="note" style="margin:0 0 10px">Elle ne comptera plus dans le solde, mais restera visible avec ce motif.</p><button class="btn fire sm" type="submit">Confirmer l'annulation</button></form>
+  </div>
 </div></div>
 
 <div class="sheet-bg" id="shSet"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle">

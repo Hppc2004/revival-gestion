@@ -40,7 +40,7 @@ const ICON = {
 /* ---------- état ---------- */
 const S = {
   session: null, me: null, settings: { eglise: 'Réveil spirituel', indic: '225', jours: 7, seuil_absences: 3, salut: '', anniv: '', msg_evang: '', cle_formulaire: '' },
-  membres: [], evangelisation: [], eFilter: 'tous', curEv: null, editingEv: null, progImg: null, profiles: [], cellules: [], programmes: [], envois: [], cultes: [], presences: [],
+  membres: [], evangelisation: [], eFilter: 'tous', curEv: null, editingEv: null, progImg: null, profiles: [], finances: [], fiFilter: 'tous', fiMois: null, curFin: null, editingFin: null, fiType: 'entree', cellules: [], programmes: [], envois: [], cultes: [], presences: [],
   loaded: false, filter: 'tous', sFilter: 'tous', curMember: null, curProg: null, curCell: null,
   editingId: null, editingProg: null, editingCell: null, confirmFn: null, cultDate: today(), afterContact: null,
 };
@@ -71,6 +71,9 @@ const byName = (a, b) => String(a.nom).localeCompare(String(b.nom), 'fr');
 const profName = id => S.profiles.find(p => p.id === id)?.nom || '';
 const cellName = id => S.cellules.find(c => c.id === id)?.nom || '';
 const isAdmin = () => S.me?.role === 'admin';
+const isTres = () => S.me?.role === 'tresorier';
+const voitFinances = () => isAdmin() || isTres();
+const ROLES = { admin: 'Administrateur', tresorier: 'Trésorerie', membre: 'Équipe' };
 const lastContact = m => m.dernier_contact || m.cree_le;
 const needsFollow = m => m.statut !== 'inactif' && m.statut !== 'integre' && daysSince(lastContact(m)) >= Number(S.settings.jours || 7);
 const noContact48 = m => m.statut === 'nouveau' && !m.dernier_contact && daysSince(m.cree_le) >= 2;
@@ -109,9 +112,10 @@ function birthdays(days) {
 }
 
 /* ---------- navigation ---------- */
-const VIEWS = ['accueil', 'membres', 'culte', 'evangelisation', 'programmes', 'suivi', 'cellules', 'equipe', 'formulaire'];
+const VIEWS = ['accueil', 'membres', 'culte', 'evangelisation', 'programmes', 'suivi', 'cellules', 'equipe', 'formulaire', 'finances'];
 function route() {
-  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'accueil';
+  let v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'accueil';
+  if (v === 'finances' && !voitFinances()) v = 'accueil';
   VIEWS.forEach(x => $('v-' + x).classList.toggle('on', x === v));
   document.querySelectorAll('nav.tabs a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
   $('fab').hidden = !['accueil', 'membres', 'suivi', 'evangelisation'].includes(v);
@@ -149,7 +153,8 @@ function bars(el, entries, empty) {
 
 function renderHeader() {
   $('hSub').textContent = S.settings.eglise || 'Réveil spirituel';
-  $('menuUser').textContent = S.me ? `Connecté : ${S.me.nom || ''}${isAdmin() ? ' · administrateur' : ''}` : '';
+  $('menuUser').textContent = S.me ? `Connecté : ${S.me.nom || ''}${isAdmin() ? ' · administrateur' : isTres() ? ' · trésorerie' : ''}` : '';
+  $('mFin').hidden = !voitFinances();
 }
 
 function renderHome() {
@@ -171,6 +176,7 @@ function renderHome() {
   if (bd.length) html += `<section class="card"><h2>Anniversaires de la semaine <span class="n">${bd.length}</span></h2><div class="list">${bd.map(({ m, diff, age }) => personRow(m, { kind: 'anniversaire', msg: fill(S.settings.anniv, m), sub: (diff === 0 ? "<b style='color:var(--fireInk)'>Aujourd'hui</b>" : diff === 1 ? 'Demain' : 'Dans ' + diff + ' jours') + ' · ' + age + ' ans', tags: '' })).join('')}</div></section>`;
   const mois = today().slice(0, 7), evm = S.evangelisation.filter(x => String(x.date_contact).startsWith(mois));
   if (S.evangelisation.length) html += `<section class="card"><h2>Évangélisation ce mois <span class="n">${evm.length}</span></h2><p class="note" style="margin:0 0 10px">${evm.length} personne${evm.length > 1 ? 's' : ''} rencontrée${evm.length > 1 ? 's' : ''} · ${evm.filter(x => x.converti).length} conversion${evm.filter(x => x.converti).length > 1 ? 's' : ''} · ${S.evangelisation.filter(x => x.statut === 'a_suivre').length} à suivre au total</p><a class="btn sm alt" href="#evangelisation">Ouvrir l'évangélisation</a></section>`;
+  if (voitFinances()) html = finHome() + html;
   $('homeAlerts').innerHTML = html;
 
   const up = S.programmes.filter(p => p.date >= today()).sort((a, b) => (a.date + (a.heure || '')).localeCompare(b.date + (b.heure || '')))[0];
@@ -271,7 +277,7 @@ function renderTeam() {
   $('btnNewUser').hidden = !isAdmin();
   const list = [...S.profiles].sort(byName);
   $('team').innerHTML = list.map(p => { const f = S.membres.filter(m => m.parrain === p.id).length;
-    return `<div class="person"><div class="av">${esc(initials(p.nom))}</div><div class="who"><b>${esc(p.nom || 'Sans nom')}${p.id === S.me?.id ? ' (vous)' : ''}</b><span>${esc(p.telephone || '')} · ${f} filleul${f > 1 ? 's' : ''}</span><br><span class="tag${p.role === 'admin' ? ' ok' : ''}">${p.role === 'admin' ? 'Administrateur' : 'Équipe'}</span>${p.approuve ? '' : '<span class="tag new">En attente</span>'}</div>
+    return `<div class="person"><div class="av">${esc(initials(p.nom))}</div><div class="who"><b>${esc(p.nom || 'Sans nom')}${p.id === S.me?.id ? ' (vous)' : ''}</b><span>${esc(p.telephone || '')} · ${f} filleul${f > 1 ? 's' : ''}</span><br><span class="tag${p.role === 'admin' ? ' ok' : ''}">${esc(ROLES[p.role] || 'Équipe')}</span>${p.approuve ? '' : '<span class="tag new">En attente</span>'}</div>
     ${isAdmin() && p.id !== S.me?.id ? `<div class="acts"><button class="act" data-uedit="${esc(p.id)}" aria-label="Gérer ${esc(p.nom)}">${ICON.note}</button></div>` : ''}</div>`; }).join('');
 }
 
@@ -331,12 +337,13 @@ function renderForm() {
 }
 
 function renderAll() {
-  renderHeader(); renderSelects(); renderHome(); renderMembers(); renderSuivi(); renderProgs(); renderCulte(); renderCells(); renderTeam(); renderEvang();
+  renderHeader(); renderSelects(); renderHome(); renderMembers(); renderSuivi(); renderProgs(); renderCulte(); renderCells(); renderTeam(); renderEvang(); renderFin();
   if ($('v-formulaire').classList.contains('on')) renderForm();
   if ($('shDetail').classList.contains('on')) renderDetail();
   if ($('shDiff').classList.contains('on')) renderDiff();
   if ($('shCellView').classList.contains('on')) renderCellView();
   if ($('shEvD').classList.contains('on')) renderEvDetail();
+  if ($('shFinD').classList.contains('on')) renderFinDetail();
   scheduleNotif();
 }
 let rT = null; const renderSoon = () => { clearTimeout(rT); rT = setTimeout(renderAll, 60); };
@@ -350,13 +357,20 @@ const TABLES = {
   envois: () => sb.from('envois').select('programme_id,membre_id,le').limit(20000),
   cultes: () => sb.from('cultes').select('*').order('date', { ascending: false }).limit(60),
   evangelisation: () => sb.from('evangelisation').select('*').order('date_contact', { ascending: false }).limit(10000),
+  finances: async () => { // par pages de 1000 : le solde doit compter toutes les opérations
+    const all = []; if (!voitFinances()) return { data: all };
+    for (let i = 0; ; i += 1000) {
+      const { data, error } = await sb.from('finances').select('*').order('date', { ascending: false }).order('cree_le', { ascending: false }).order('id').range(i, i + 999);
+      if (error) return { error }; all.push(...data); if (data.length < 1000) return { data: all };
+    }
+  },
   presences: () => sb.from('presences').select('culte_date,membre_id').gte('culte_date', ymd(new Date(Date.now() - 400 * 864e5))).limit(50000),
 };
 async function load(t) {
   const { data, error } = await TABLES[t]();
   if (error) { console.error(t, error); banner('Connexion difficile au serveur. Les données affichées peuvent être anciennes.'); return; }
   S[t] = data;
-  if (t === 'profiles') { const me = data.find(p => p.id === S.session?.user?.id); if (me) S.me = me; }
+  if (t === 'profiles') { const me = data.find(p => p.id === S.session?.user?.id); if (me) { const avant = S.me?.role; S.me = me; if (S.loaded && avant !== me.role) { await load('finances'); route(); } } }
 }
 async function loadSettings() { const { data } = await sb.from('parametres').select('*').eq('id', 1).maybeSingle(); if (data) S.settings = data; }
 async function loadAll() {
@@ -427,6 +441,9 @@ document.addEventListener('click', e => {
   const ev = t.closest('[data-ev]'); if (ev) { S.curEv = ev.dataset.ev; renderEvDetail(); open('shEvD'); return; }
   const ec = t.closest('[data-evcall]'); if (ec) { const x = S.evangelisation.find(y => y.id === ec.dataset.evcall); if (x) openExt(telLink(x.tel)); return; }
   const ew = t.closest('[data-evwa]'); if (ew) { const x = S.evangelisation.find(y => y.id === ew.dataset.evwa); if (x) openExt(waLink(x.tel, fill(S.settings.msg_evang, x))); return; }
+  const fn = t.closest('[data-finew]'); if (fn) { openFin(null, fn.dataset.finew); return; }
+  const fo = t.closest('[data-fin]'); if (fo) { S.curFin = fo.dataset.fin; renderFinDetail(); open('shFinD'); return; }
+  const fc = t.closest('[data-fif]'); if (fc) { S.fiFilter = fc.dataset.fif; renderFin(); return; }
   const ef = t.closest('[data-evf]'); if (ef) { S.eFilter = ef.dataset.evf; renderEvang(); return; }
   const et = t.closest('[data-evtog]'); if (et) { toggleEv(et.dataset.evtog); return; }
 });
@@ -597,14 +614,22 @@ $('fUser').addEventListener('submit', async e => {
 function manageUser(id) {
   const p = S.profiles.find(x => x.id === id); if (!p) return;
   S.curUser = id; $('umName').textContent = p.nom || 'Membre';
-  $('umInfo').textContent = (p.telephone || '') + ' · ' + (p.role === 'admin' ? 'Administrateur' : "Membre de l'équipe");
-  $('umRole').textContent = p.role === 'admin' ? 'Retirer le rôle administrateur' : 'Nommer administrateur';
+  $('umInfo').textContent = (p.telephone || '') + ' · ' + (ROLES[p.role] || 'Équipe') + (p.approuve ? '' : ' · en attente');
+  $('umRole').value = p.role; $('umOk').hidden = p.approuve;
   open('shUserManage');
 }
-$('umRole').addEventListener('click', async () => {
+$('umRole').addEventListener('change', () => {
+  const p = S.profiles.find(x => x.id === S.curUser), role = $('umRole').value; if (!p) return; close('shUserManage');
+  const quoi = { admin: 'Il ou elle pourra tout gérer et voir les finances.', tresorier: 'Il ou elle pourra saisir les entrées et les dépenses.', membre: 'Il ou elle n\'aura pas accès aux finances.' }[role];
+  ask(`Donner le rôle « ${ROLES[role]} » à ${p.nom} ? ${quoi}`, async () => {
+    const { error } = await sb.from('profiles').update({ role }).eq('id', p.id); if (error) return err(error);
+    await load('profiles'); renderAll(); toast('Rôle modifié');
+  });
+});
+$('umOk').addEventListener('click', async () => {
   const p = S.profiles.find(x => x.id === S.curUser); if (!p) return; close('shUserManage');
-  const { error } = await sb.from('profiles').update({ role: p.role === 'admin' ? 'membre' : 'admin' }).eq('id', p.id); if (error) return err(error);
-  await load('profiles'); renderAll(); toast('Rôle modifié');
+  const { error } = await sb.from('profiles').update({ approuve: true }).eq('id', p.id); if (error) return err(error);
+  await load('profiles'); renderAll(); toast('Accès validé');
 });
 $('umPwd').addEventListener('click', async () => {
   const p = S.profiles.find(x => x.id === S.curUser); if (!p) return; close('shUserManage');
@@ -871,6 +896,106 @@ $('evExport').addEventListener('click', () => {
   saveCsv('evangelisation-revival-' + today() + '.csv', [head, ...rows]);
 });
 
+/* ---------- trésorerie ---------- */
+const SOLDE_DEPART = 'Solde de départ';
+const FI_CATS = {
+  entree: ['Dîmes', 'Offrandes', 'Actions de grâce', 'Dons', 'Cotisations', 'Vente', SOLDE_DEPART],
+  depense: ['Loyer', 'Électricité et eau', 'Transport', 'Sonorisation et matériel', 'Évangélisation', 'Aide sociale', 'Invités et orateurs', 'Programmes et événements', 'Communication', 'Entretien'],
+};
+const FI_MODES = { especes: 'Espèces', mobile: 'Mobile Money', virement: 'Virement', cheque: 'Chèque' };
+const nf = n => String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+$)/g, '\u202f');
+const fcfa = n => (n < 0 ? '−' : '') + nf(n) + '\u00a0F';
+const fiSum = (l, t) => l.reduce((s, x) => s + (x.type === t ? Number(x.montant) : 0), 0);
+const fiValid = () => S.finances.filter(x => !x.annule);
+const fiSolde = () => fiSum(fiValid(), 'entree') - fiSum(fiValid(), 'depense');
+const fiFlux = l => l.filter(x => x.categorie !== SOLDE_DEPART); // le solde de départ n'est pas une recette
+const moisNom = k => { const d = parseDay(k + '-01'); const s = d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }); return s[0].toUpperCase() + s.slice(1); };
+function finHome() {
+  const k = today().slice(0, 7), l = fiFlux(fiValid()).filter(x => x.date.startsWith(k));
+  return `<section class="card"><h2>Trésorerie</h2><div class="fi-home"><div><span>Solde actuel</span><b>${fcfa(fiSolde())}</b></div><div><span>Entrées du mois</span><b class="in">${fcfa(fiSum(l, 'entree'))}</b></div><div><span>Dépenses du mois</span><b class="out">${fcfa(fiSum(l, 'depense'))}</b></div></div><a class="btn sm alt" href="#finances">Voir le détail</a></section>`;
+}
+function fiPeriode() { return S.finances.filter(x => !S.fiMois || x.date.startsWith(S.fiMois)); }
+function fiListe() {
+  const q = $('fiq').value.trim().toLowerCase();
+  return fiPeriode().filter(x => (S.fiFilter === 'tous' || (S.fiFilter === 'annule' ? x.annule : x.type === S.fiFilter && !x.annule)) &&
+    (!q || [x.categorie, x.libelle, x.tiers, FI_MODES[x.mode], String(x.montant)].some(v => String(v).toLowerCase().includes(q))));
+}
+function renderFin() {
+  if (!voitFinances()) { $('fiList').innerHTML = ''; return; }
+  if (S.fiMois === null) S.fiMois = today().slice(0, 7);
+  $('fiAdd').hidden = !isTres(); $('fiRO').hidden = isTres();
+  const s = fiSolde(); $('fiSolde').textContent = S.loaded ? fcfa(s) : '–'; $('fiSolde').classList.toggle('out', s < 0);
+  const last = S.finances.reduce((m, x) => x.maj_le > m ? x.maj_le : m, ''); $('fiSoldeD').textContent = last ? 'Dernière mise à jour : ' + fmtTs(last) : 'Aucune opération enregistrée';
+  const ms = [...new Set([today().slice(0, 7), S.fiMois, ...S.finances.map(x => x.date.slice(0, 7))].filter(Boolean))].sort().reverse();
+  const ys = [...new Set(ms.map(m => m.slice(0, 4)))];
+  $('fiMois').innerHTML = ms.map(m => `<option value="${m}">${esc(moisNom(m))}</option>`).join('') + ys.map(y => `<option value="${y}">Année ${y}</option>`).join('') + '<option value="">Depuis le début</option>';
+  $('fiMois').value = S.fiMois;
+  const per = fiFlux(fiPeriode().filter(x => !x.annule)), i = fiSum(per, 'entree'), o = fiSum(per, 'depense');
+  $('fiIn').textContent = fcfa(i); $('fiOut').textContent = fcfa(o); $('fiRes').textContent = fcfa(i - o);
+  const cat = t => { const c = {}; per.filter(x => x.type === t).forEach(x => c[x.categorie] = (c[x.categorie] || 0) + Number(x.montant)); return Object.entries(c).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, v, fcfa(v)]); };
+  bars($('fiBarsIn'), cat('entree'), 'Aucune entrée sur cette période'); bars($('fiBarsOut'), cat('depense'), 'Aucune dépense sur cette période');
+  const now = parseDay(today()), six = [5, 4, 3, 2, 1, 0].map(n => ymd(new Date(now.getFullYear(), now.getMonth() - n, 1)).slice(0, 7));
+  const evo = six.map(k => { const l = fiFlux(fiValid()).filter(x => x.date.startsWith(k)); return [k, fiSum(l, 'entree'), fiSum(l, 'depense')]; }), max = Math.max(1, ...evo.flatMap(e => e.slice(1)));
+  $('fiEvo').innerHTML = evo.map(([k, a, b]) => `<div class="fi-evo"><b>${esc(moisNom(k))}</b><div class="in"><i style="width:${a / max * 100}%"></i></div><span>+ ${fcfa(a)}</span><div class="out"><i style="width:${b / max * 100}%"></i></div><span>− ${fcfa(b)}</span></div>`).join('');
+  $('fiChips').innerHTML = [['tous', 'Toutes'], ['entree', 'Entrées'], ['depense', 'Dépenses'], ['annule', 'Annulées']].map(([k, l]) => `<button class="chip${k === S.fiFilter ? ' on' : ''}" data-fif="${k}">${l}</button>`).join('');
+  const list = fiListe(); $('fiCount').textContent = list.length + ' opération' + (list.length > 1 ? 's' : '');
+  $('fiList').innerHTML = list.length ? list.slice(0, 400).map(x => `<button class="person fi-op${x.annule ? ' annule' : ''}" data-fin="${esc(x.id)}"><span class="who"><b>${esc(x.categorie)}</b><span>${[fmtShort(x.date), x.libelle, x.tiers].filter(Boolean).map(esc).join(' · ')}</span>${x.annule ? '<br><span class="tag new">Annulée</span>' : x.historique?.length ? '<br><span class="tag">Corrigée</span>' : ''}</span><b class="amt ${x.type === 'entree' ? 'in' : 'out'}">${x.type === 'entree' ? '+' : '−'} ${fcfa(x.montant)}</b></button>`).join('') + (list.length > 400 ? '<p class="note">Choisissez une période plus courte pour voir les autres.</p>' : '')
+    : `<p class="empty">${!S.loaded ? 'Chargement…' : S.finances.length ? 'Aucune opération ne correspond.' : isTres() ? 'Commencez par « + Entrée », catégorie « Solde de départ », avec l\'argent déjà en caisse.' : 'Aucune opération saisie par la trésorerie pour le moment.'}</p>`;
+}
+function renderFinDetail() {
+  const x = S.finances.find(y => y.id === S.curFin); if (!x) { close('shFinD'); return; }
+  $('fidT').textContent = (x.type === 'entree' ? 'Entrée : ' : 'Dépense : ') + fcfa(x.montant);
+  const rows = [['Statut', x.annule ? 'Annulée : ' + x.motif_annulation : ''], ['Catégorie', x.categorie], ['Date', fmtDay(x.date)], ['Paiement', FI_MODES[x.mode]], [x.type === 'entree' ? 'Reçu de' : 'Payé à', x.tiers], ['Motif', x.libelle], ['Saisie', fmtTs(x.cree_le) + (x.cree_par && profName(x.cree_par) ? ' par ' + profName(x.cree_par) : '')]].filter(r => r[1]);
+  $('fidInfo').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+  const h = [...(x.historique || [])].reverse(); $('fidHistW').hidden = !h.length;
+  $('fidHist').innerHTML = h.map(e => `<li><b>${e.action === 'annulation' ? 'Annulée' : 'Modifiée'}</b> <small>${esc(fmtTs(e.le))}${profName(e.par) ? ' · ' + esc(profName(e.par)) : ''}</small><br>Avant : ${esc([e.avant.type === 'entree' ? 'Entrée' : 'Dépense', fcfa(e.avant.montant), e.avant.categorie, fmtDay(e.avant.date), FI_MODES[e.avant.mode], e.avant.tiers, e.avant.libelle].filter(Boolean).join(' · '))}</li>`).join('');
+  $('fidActs').hidden = !isTres() || x.annule;
+  if (S.finShown !== x.id) { S.finShown = x.id; $('fFinX').hidden = true; $('fixMotif').value = ''; }
+}
+function openFin(x, type) {
+  if (!isTres()) return; const t = S.fiType = x?.type || type; S.editingFin = x?.id || null;
+  $('fiTitle').textContent = (x ? 'Modifier ' : 'Nouvelle ') + (x ? (t === 'entree' ? 'l\'entrée' : 'la dépense') : (t === 'entree' ? 'entrée' : 'dépense'));
+  const cats = [...new Set([...FI_CATS[t], ...S.finances.filter(y => y.type === t).map(y => y.categorie)])];
+  $('fiCat').innerHTML = '<option value="">Choisir…</option>' + cats.map(c => `<option>${esc(c)}</option>`).join('') + '<option value="*">Autre…</option>';
+  $('fiCat').value = x?.categorie || ''; $('fiAutre').value = ''; fiAutre();
+  $('fiMontant').value = x ? nf(x.montant) : ''; $('fiDate').value = x?.date || today(); $('fiMode').value = x?.mode || 'especes';
+  $('fiTiersL').textContent = t === 'entree' ? 'Reçu de' : 'Payé à'; $('fiTiers').value = x?.tiers || ''; $('fiLib').value = x?.libelle || '';
+  open('shFin'); setTimeout(() => $('fiMontant').focus(), 80);
+}
+function fiAutre() { const a = $('fiCat').value === '*'; $('fiAutreW').hidden = !a; $('fiAutre').required = a; }
+$('fiCat').addEventListener('change', fiAutre);
+$('fiMontant').addEventListener('input', () => { const d = $('fiMontant').value.replace(/\D/g, '').slice(0, 12); $('fiMontant').value = d ? nf(+d) : ''; });
+$('fFin').addEventListener('submit', async e => {
+  e.preventDefault(); const montant = +$('fiMontant').value.replace(/\D/g, ''); if (!montant) return toast('Indiquez le montant');
+  const categorie = ($('fiCat').value === '*' ? $('fiAutre').value : $('fiCat').value).trim(); if (!categorie) return toast('Choisissez une catégorie');
+  if ($('fiDate').value > today()) return toast('La date ne peut pas être dans le futur');
+  const data = { type: S.fiType, montant, categorie, date: $('fiDate').value, mode: $('fiMode').value, tiers: $('fiTiers').value.trim(), libelle: $('fiLib').value.trim() };
+  $('fiSave').disabled = true;
+  try {
+    const { data: r, error } = await (S.editingFin ? sb.from('finances').update(data).eq('id', S.editingFin) : sb.from('finances').insert(data)).select('id');
+    if (error) throw error; if (!r.length) throw new Error('accès refusé');
+    close('shFin'); if (S.fiMois && !data.date.startsWith(S.fiMois)) S.fiMois = data.date.slice(0, 7);
+    await load('finances'); renderAll(); toast((data.type === 'entree' ? 'Entrée' : 'Dépense') + ' enregistrée : ' + fcfa(montant));
+  } catch (ex) { err(ex, 'Non enregistré : '); } finally { $('fiSave').disabled = false; }
+});
+$('fidEdit').addEventListener('click', () => { const x = S.finances.find(y => y.id === S.curFin); if (x) { close('shFinD'); openFin(x); } });
+$('fidCancel').addEventListener('click', () => { $('fFinX').hidden = false; $('fixMotif').focus(); });
+$('fFinX').addEventListener('submit', async e => {
+  e.preventDefault(); const motif = $('fixMotif').value.trim(); if (!motif) return toast('Indiquez le motif');
+  const { data, error } = await sb.from('finances').update({ annule: true, motif_annulation: motif }).eq('id', S.curFin).select('id');
+  if (error || !data.length) return err(error || new Error('accès refusé'), 'Non annulée : ');
+  close('shFinD'); await load('finances'); renderAll(); toast('Opération annulée');
+});
+$('fiMois').addEventListener('change', () => { S.fiMois = $('fiMois').value; renderFin(); });
+$('fiq').addEventListener('input', renderFin);
+$('fiExport').addEventListener('click', () => {
+  const txt = v => /^[=+\-@]/.test(v) ? "'" + v : v; // évite qu'Excel lise un texte comme une formule
+  const head = ['Date', 'Type', 'Catégorie', 'Entrée', 'Dépense', 'Paiement', 'Reçu de / Payé à', 'Motif', 'Statut', 'Motif d\'annulation', 'Saisi par'];
+  const rows = [...fiListe()].reverse().map(x => [x.date, x.type === 'entree' ? 'Entrée' : 'Dépense', txt(x.categorie), x.type === 'entree' ? x.montant : '', x.type === 'depense' ? x.montant : '', FI_MODES[x.mode], txt(x.tiers), txt(x.libelle), x.annule ? 'Annulée' : 'Valide', txt(x.motif_annulation), txt(profName(x.cree_par))]);
+  if (!rows.length) return toast('Aucune opération à exporter');
+  saveCsv('tresorerie-' + (S.fiMois || 'complet') + '.csv', [head, ...rows]);
+});
+
 /* ---------- authentification ---------- */
 function showAuth(panel, msg) {
   $('appScreen').hidden = true; $('authScreen').hidden = false; document.body.classList.remove('app');
@@ -907,12 +1032,13 @@ async function enter(session) {
   if (!me || !me.approuve) { showAuth('pWait', ''); return; }
   S.me = me;
   $('authScreen').hidden = true; $('appScreen').hidden = false; document.body.classList.add('app');
+  if (isTres() && !location.hash) history.replaceState(null, '', '#finances');
   route(); renderAll();
   if (!started) { started = true; }
   await loadAll(); subscribe();
 }
 sb.auth.onAuthStateChange((ev, session) => {
-  if (ev === 'SIGNED_OUT' || !session) { S.session = null; S.me = null; S.loaded = false; if (channel) { sb.removeChannel(channel); channel = null; } showLoginOrBoot(); return; }
+  if (ev === 'SIGNED_OUT' || !session) { S.session = null; S.me = null; S.loaded = false; S.finances = []; if (channel) { sb.removeChannel(channel); channel = null; } showLoginOrBoot(); return; }
   if (ev === 'SIGNED_IN' || ev === 'INITIAL_SESSION') { if (S.session?.user?.id !== session.user.id || !S.loaded) setTimeout(() => enter(session), 0); else S.session = session; }
   if (ev === 'TOKEN_REFRESHED') S.session = session;
 });
